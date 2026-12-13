@@ -1,0 +1,74 @@
+---
+name: site-content
+description: How to write and structure content on the personal webpage, including front matter for publications, experience entries and blog posts. Use when adding or editing text on the site.
+---
+
+# Site content
+
+## Where text lives
+
+| Text | File |
+|---|---|
+| Bio, interests, education, contact | `layouts/partials/{bio-intro,interests,education,contact}.html` |
+| Name, job title, company | `layouts/partials/hero.html` |
+| Social links | `content/_index.md` |
+| Publications | `content/publications/<short-name>-<year>/index.md` |
+| Experience | `content/experience/<place>/index.md` |
+| Blog | `content/blog/` |
+
+The current job appears in the hero, the bio and the OptoScale entry. Keep all
+three in step.
+
+## Publication
+
+Put the figure in the same folder. The home page sorts by `year`.
+
+```yaml
+---
+title: Paper title
+authors: First Author, Andreas Oslandsbotn, Last Author
+venue: "Journal or preprint server"
+year: 2026
+figure: figure.svg
+---
+## Abstract
+```
+
+Ask for what is missing. Use the abstract as published. Write "Submitted: ..." in
+`venue` only when Andreas confirms it.
+
+## Experience
+
+```yaml
+---
+title: Role
+company: Company
+timeline: Aug 2019 - Jan 2024
+location: Norway
+figure: logo.svg
+weight: 8
+template: default
+---
+### Summary
+```
+
+Higher `weight` shows first. `current: true` fills the timeline dot; only the
+current job has it. `template` must be `default`, `phd` or `master`, or the entry
+does not show at all. The last two are for the degree entries: they also use
+`thesistype` and `thesistitle`, and `phd` uses `companylogo`, `universitylogo` and
+`university` in place of `figure`.
+
+## Blog post
+
+Create `content/blog/<slug>/index.md` with `title`, `date` and `draft: true`.
+Andreas decides when to remove `draft`. The blog has no menu entry, and its list
+page does not list posts yet; that needs `hugo-developer`.
+
+## Voice
+
+- First person, plain and specific. Say what was built or shown, and how.
+- Start experience bullets with a past-tense verb and keep each to one idea.
+- No marketing words, and no claims the linked work does not support.
+- Quote front matter values that contain a colon followed by a space.
+- Spell names the same way everywhere: Andreas Oslandsbotn, Alexander Cloninger,
+  Yoav Freund, Zeljko Kereta.
