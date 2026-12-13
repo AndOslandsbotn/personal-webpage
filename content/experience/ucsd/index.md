@@ -1,5 +1,6 @@
 ---
 title: Visiting Research Scholar
+description: "Andreas Oslandsbotn's research stay at UC San Diego from 2021 to 2023, working on scalable representation learning for high-dimensional data."
 timeline: Oct 2021 - March 2023
 company: University of California San Diego
 location: California, USA

@@ -1,5 +1,6 @@
 ---
 title: Structure from Voltage
+description: "Proposes Localized Voltage Maps, a parallelizable method for non-linear dimensionality reduction of large datasets, shown on MNIST and GloVe word vectors."
 type: publications
 year: 2026
 venue: "Submitted: Journal of Machine Learning Research"

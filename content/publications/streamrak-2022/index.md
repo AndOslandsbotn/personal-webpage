@@ -1,5 +1,6 @@
 ---
 title: StreaMRAK - Streaming Multi-Resolution Adaptive Kernel Algorithm
+description: "Introduces StreaMRAK, a streaming version of kernel ridge regression that refines predictions over several resolutions and reduces memory requirements."
 year: 2022
 venue: Applied Mathematics and Computation
 authors: Andreas oslandsbotn, Zeljko Kereta, Veleriya Naumova, Yoav Freund, Alexander Cloninger
