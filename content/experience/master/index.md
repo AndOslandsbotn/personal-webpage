@@ -1,5 +1,6 @@
 ---
 title: MSc in Applied Physics
+description: "Andreas Oslandsbotn's MSc in Applied Physics at the Norwegian University of Science and Technology, with a thesis on shape optimisation for Stokes flow."
 company: Norwegian University of Science and Technology
 timeline: Aug 2013 - Jun 2019
 location: Norway

@@ -2,8 +2,10 @@
   display: block;
 }
 
+/* Owns the block and inline insets of every home section */
 .page-section {
-  padding: 2rem;
+  padding: var(--section-space) var(--page-gutter);
+  scroll-margin-top: var(--header-height);
 }
 
 .page-section--home {
@@ -25,27 +27,27 @@
 .page-section--footer {
   background-color: #666;
   color: #bdbdbd;
-  padding: 0.1em;
-}
-
-.page-container {
-  max-width: 2000px;
-  margin-inline: auto;
-  padding-inline: var(--space-1);
+  padding-block: 0.75rem;
 }
 
 .section-container {
-  max-width: var(--wide-content-width);
-  margin: auto;
-  padding-block: var(--clamp-vert-sm);
-  padding-inline: var(--clamp-horiz-sm);
+  max-width: var(--section-width);
+  margin-inline: auto;
 }
 
-.content-container {
-  max-width: var(--wide-content-width);
-  margin-inline: auto;
-  padding-block: var(--clamp-vert-sm);
-  padding-inline: var(--clamp-horiz-sm);
+/* Section headings: one size, and no top margin so that
+   --section-space alone sets the distance to the top of the band */
+.bio-intro > h1,
+.publications > h1,
+.experience > h1,
+.contact > h1 {
+  margin-top: 0;
+  font-size: var(--fs-section);
+  line-height: 1.3;
+}
+
+.bio-intro {
+  max-width: var(--reading-width);
 }
 
 .page-layout {
@@ -57,15 +59,25 @@
 
 .page-content {
   margin: 0;
-  min-width: 0;  
+  min-width: 0;
+}
+
+/* Default pages (layouts/_default) */
+.text-page {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--section-space) var(--page-gutter);
+}
+
+.text-page > :first-child {
+  margin-top: 0;
 }
 
 .site-footer {
-  display: flex;
-  justify-content: center;
-  color: #e0e0e0;
+  text-align: center;
+  color: #f0f0f0;
 
-  font-size: 0.5em;
+  font-size: 0.75rem;
 }
 
 .site-footer a {
@@ -73,16 +85,17 @@
   text-decoration: underline;
 }
 
-@media (min-width: 500px) {
-  .page-container {
-    padding-inline: var(--space-2);
+/* Photo beside the About text */
+@media (min-width: 700px) {
+  .bio-layout {
+    grid-template-columns: 240px 1fr;
+    gap: var(--space-4);
   }
 }
 
 @media (min-width: 850px) {
-  .section-container {
-    padding-block: var(--clamp-vert-md);
-    padding-inline: var(--clamp-horiz-md);
+  .bio-layout {
+    grid-template-columns: 270px 1fr;
   }
 
   .bio-details {
@@ -95,65 +108,15 @@
 }
 
 @media (min-width: 1050px) {
-  .page-container {
-    padding-inline: var(--space-4);
-  }
-
-  .content-container {
-    margin-inline: 0;
-    padding-block: var(--clamp-vert-md);
-    padding-inline: var(--clamp-horiz-md)
-  }
-
-  .section-container {
-    padding-block: var(--clamp-vert-md);
-    padding-inline: var(--clamp-horiz-md);
-  }
-
-
-  .bio-layout {
-    display: grid;
-    grid-template-columns: 270px 1fr;
-    align-items: start;
-    gap: var(--space-2);
-
-    max-width: var(--bio-width-inline-hero);
-  }
-
-  .hero--inline {
-    margin-top: var(--space-5);
-  }
-
   .hero {
     font-size: var(--fs-lg);
   }
 }
 
-@media (min-width: 1150px) {
-  .bio-layout {
-    column-gap: var(--space-3);
-  }
-}
-
 @media (min-width: 1300px) {
+  /* Inset for the sidebar only: the bands reach the right edge */
   .page-container {
-    padding-inline: var(--clamp-horiz-lg);
-  }
-
-  .content-container {
-    padding-block: var(--clamp-vert-md);
-    padding-inline: var(--clamp-horiz-lg)
-  }
-
-  .section-container {
-    padding-block: var(--clamp-vert-lg);
-    padding-inline: var(--clamp-horiz-lg);
-  }
-
- .bio-layout {
-    display: block;
-    max-width: var(--bio-width-normal);
-    margin-inline: 0;
+    padding-left: var(--page-gutter);
   }
 
   .page-layout {
@@ -162,6 +125,14 @@
 
   .page-content {
     grid-column: 2;
+  }
+
+  .section-container {
+    margin-inline: 0;
+  }
+
+  .bio-layout {
+    display: block;
   }
 
   .hero--sidebar {
@@ -174,13 +145,12 @@
   .hero--inline {
     display: none;
   }
+}
 
-  .page-content {
-    grid-column 2;
-  }
-
-  .hero {
-    font-size: var(--fs-lg)
+/* Very wide screens: move sidebar and content towards the middle */
+@media (min-width: 2000px) {
+  .page-container {
+    padding-left: calc(50vw - 1000px + var(--page-gutter));
   }
 }
 

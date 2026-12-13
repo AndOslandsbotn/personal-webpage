@@ -1,5 +1,6 @@
 ---
 title: Improving inversion of model parameters from action potential recordings with kernel methods
+description: "Estimates ionic membrane current parameters from simulated cardiac action potential traces using StreaMRAK, a boosted kernel ridge regression solver."
 authors: Andreas Oslandsbotn, Alexander Cloninger, Nickolas Forsch
 venue: bioRxiv
 year: 2023

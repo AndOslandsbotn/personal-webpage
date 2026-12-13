@@ -10,12 +10,14 @@
 
 .hero--sidebar {
   display: none;
-  top: calc(var(--header-height) + var(--header-gap));
+
+  /* Starts level with the first section heading, and sticks there */
+  margin-top: var(--section-space);
+  top: calc(var(--header-height) + var(--section-space));
 }
 
 .hero--inline {
   display: block;
-  margin-top: var(--space-4);
 }
 
 .profile-pic {
@@ -34,7 +36,7 @@
 
 .social-link {
   width: 1.6em;
-  height 1.6em;
+  height: 1.6em;
 }
 
 .social-link img {
@@ -68,12 +70,6 @@
   font-size: 1.2em;
   font-weight: 200;
   color: #777;
-}
-
-.name
-.position
-.company {
-  white-space: nowrap;
 }
 
 .company a {

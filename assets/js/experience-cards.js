@@ -10,10 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isOpen) {
         // CLOSE
         content.style.height = content.scrollHeight + 'px';
-        requestAnimationFrame(() => {
-          content.style.height = '0px';
-          content.classList.remove('is-open');
-        });
+        content.offsetHeight; // apply the height now: 'auto' cannot animate
+        content.style.height = '0px';
+        content.classList.remove('is-open');
       } else {
         // OPEN
         content.classList.add('is-open');

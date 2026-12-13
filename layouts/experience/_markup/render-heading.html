@@ -1,0 +1,2 @@
+{{- /* Experience entries share one page, so their headings get no id: "Summary" would repeat. */ -}}
+<h{{ .Level }}>{{ .Text | safeHTML }}</h{{ .Level }}>

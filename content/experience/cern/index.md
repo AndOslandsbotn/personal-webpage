@@ -1,5 +1,6 @@
 ---
 title: Technical Intern
+description: "Andreas Oslandsbotn's 2018 technical internship at CERN: design, assembly and analysis of an experiment on proton-beam effects on superconducting magnets."
 timeline: Jan 2018 - Dec 2018
 company: CERN (European Organization for Nuclear Research)
 location: Switzerland

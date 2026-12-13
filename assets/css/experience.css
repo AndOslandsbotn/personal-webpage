@@ -8,9 +8,6 @@
   gap: 1.5em;
 
   --timeline-x: 1.25em;
-  
-  margin-block: 1em;
-  margin-inline: auto;
 }
 
 .experience-list {
@@ -141,28 +138,32 @@
   color: #888;
 
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.9em;
+  gap: 0.4em 1.8em;
 
+  /* Hides the separator dot when the location wraps to its own line */
+  overflow-x: clip;
 }
 
 .exp-details span {
+  position: relative;
   line-height: 1;
-  display: flex;
-  align-items: center;
+  white-space: nowrap;
 }
 
+/* Sits in the middle of the column gap, left of the location */
 .exp-details span + span::before {
   content: "";
-  display: inline-block;
+  position: absolute;
+  left: -0.975em;
+  top: calc(50% - 0.075em);
 
   width: 0.15em;
   height: 0.15em;
   border-radius: 50%;
 
   background-color: #666;
-  margin-left: 0.5em;
-  margin-right: 0.9em;
 }
 
 .exp-timeline {
@@ -178,6 +179,7 @@
   font-size: 0.9em;
   opacity: 0;
   height: 0;
+  overflow: hidden;
 
   transition:
     height 0.6s cubic-bezier(0.4, 0, 0.2, 1),
@@ -190,24 +192,16 @@
   margin-bottom: 0.2em;
 }
 
-.exp-content h1
-.exp-content h2
-.exp-content h3
-.exp-content h4
-.exp-content h5 {
-  margin-top: 0.1em;
-  margin-bottom: 0.1em;
+.exp-content ul {
+  padding-left: 1.25em;
 }
 
 .exp-content.is-open {
   opacity: 1;
 }
 
-@container (min-width: 40ch) {
-  .experience {
-    font-size: var(--fs-md);
-  }
-
+/* Timeline: off on phones, where the cards need the full width */
+@container (min-width: 36rem) {
   .experience-list::before {
     display: block;
   }
@@ -218,21 +212,23 @@
 
   .experience-card {
     margin-left: 4em;
-    padding: 0.8em 1.1em;
-  }
-}
-
-@container (min-width: 60ch) {
-  .experience {
-    font-size: var(--fs-lg);
-  }
-
-  .experience-card {
     padding: 0.9em 1.2em;
   }
 
   .exp-hero img {
     height: 2.8em;
+  }
+}
+
+@media (min-width: 850px) {
+  .experience {
+    font-size: var(--fs-md);
+  }
+}
+
+@media (min-width: 1300px) {
+  .experience {
+    font-size: var(--fs-lg);
   }
 }
 

@@ -1,5 +1,6 @@
 ---
 title: Random walks, conductance, and resistance for the connection graph Laplacian
+description: "Defines effective resistance for connection graphs and uses random walks with vector rotations to derive conductance and resistance matrices."
 authors: Alexander Cloninger, Gal Mishne, Andreas Oslandsbotn, Sawyer J. Robertson, Zhengchao Wan, and Yusu Wang
 year: 2024
 venue: Journal on Matrix Analysis and Applications

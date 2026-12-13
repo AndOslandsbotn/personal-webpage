@@ -1,5 +1,6 @@
 ---
 title: Technical Intern
+description: "Andreas Oslandsbotn's 2017 technical internship at Norsk Elektro Optikk: filter design and Fourier analysis for hyperspectral camera systems."
 year: 2017
 timeline: May 2017 - Aug 2017
 company: Norsk Elektro Optikk

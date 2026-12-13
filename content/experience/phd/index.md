@@ -1,5 +1,6 @@
 ---
 title: PhD Candidate in Computer Science
+description: "Andreas Oslandsbotn's PhD in Computer Science at the University of Oslo and Simula, on scalable kernel-based learning for large, high-dimensional datasets."
 company: Simula Research Laboratory
 university: University of Oslo
 timeline: Aug 2019 - Jan 2024

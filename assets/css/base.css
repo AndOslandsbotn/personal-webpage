@@ -2,21 +2,15 @@
   /* Fluid base font */
   --fs-base: clamp(1rem, 0.95rem + 0.35vw, 1.125rem);
   
-  /* Section spacing (vertical rhythm) */
-  --clamp-vert-sm: clamp(var(--space-1), 2vw, var(--space-2));
-  --clamp-vert-md: clamp(var(--space-2), 2.5vw, var(--space-3));
-  --clamp-vert-lg: clamp(var(--space-3), 3vw, var(--space-4));
+  /* Page rhythm: the only block and inline insets of a page section */
+  --section-space: clamp(3rem, 2.5rem + 2.5vw, 4.5rem);
+  --page-gutter: clamp(1.25rem, 4vw, 2.5rem);
 
-  /* Horizontal gutters */
-  --clamp-horiz-sm: clamp(var(--space-01), 1vw, var(--space-1));
-  --clamp-horiz-md: clamp(var(--space-2), 4vw, var(--space-3));
-  --clamp-horiz-lg: clamp(var(--space-3), 6vw, var(--space-4));
-
-  /* Spacing to header menu*/
-    --header-height: 1.5rem;
-    --header-gap: var(--space-6);
+  /* Rendered height of the sticky header, for sticky and anchor offsets */
+  --header-height: 2.6rem;
 
   /* Type scale */
+  --fs-section: clamp(1.65rem, 1.5rem + 0.6vw, 1.9rem);
   --fs-sm: 0.87rem;
   --fs-md: 0.95rem;
   --fs-lg: 1.1rem;
@@ -33,10 +27,15 @@
   --space-6: 10rem;
 
   /* Content widths */
+  --section-width: 60rem; /* rem, so it is equal in sections with different font sizes */
   --content-width: 72ch;
-  --wide-content-width: 120ch;
-  --bio-width-normal: 80ch;
-  --bio-width-inline-hero: 100ch;
+  --reading-width: 62ch; /* running text: at most about 80 characters per line */
+}
+
+@media (min-width: 850px) {
+  :root {
+    --header-height: 2.85rem;
+  }
 }
 
 

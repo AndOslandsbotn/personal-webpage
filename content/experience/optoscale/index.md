@@ -1,5 +1,6 @@
 ---
 title: Machine Learning Engineer
+description: "Andreas Oslandsbotn is a Machine Learning Engineer at OptoScale, leading development of an automatic feeding system that uses machine vision."
 current: true
 timeline: Jun. 2024 - present
 company: OptoScale
