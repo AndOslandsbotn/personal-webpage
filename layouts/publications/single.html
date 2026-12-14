@@ -9,6 +9,7 @@
     <div class="pub-venue">
       {{ .Params.venue }}, {{ .Params.year }}
     </div>
+    {{- partial "publication-links.html" . }}
   </div>
 
   {{ with .Resources.Get .Params.figure }}

@@ -16,12 +16,14 @@ description: How to write and structure content on the personal webpage, includi
 | Experience | `content/experience/<place>/index.md` |
 | Blog | `content/blog/` |
 
-The current job appears in the hero, the bio and the OptoScale entry. Keep all
+The current job appears in the hero, the bio and the Zivid entry. Keep all
 three in step.
 
 ## Publication
 
-Put the figure in the same folder. The home page sorts by `year`.
+Put the figure in the same folder, and a small 4:3 picture without text as `thumb.svg`
+(or `.png`, `.jpg`) for the list. `tools/draw_publication_thumbs.py` draws the present
+ones. The home page sorts by `year`.
 
 ```yaml
 ---
@@ -30,12 +32,17 @@ authors: First Author, Andreas Oslandsbotn, Last Author
 venue: "Journal or preprint server"
 year: 2026
 figure: figure.svg
+summary: "What the paper achieved, in at most 15 plain words."
+links:
+  - name: Paper
+    url: https://arxiv.org/abs/...
 ---
 ## Abstract
 ```
 
-Ask for what is missing. Use the abstract as published. Write "Submitted: ..." in
-`venue` only when Andreas confirms it.
+Ask for what is missing. Use the abstract as published. Write "Submitted to ..." in
+`venue` only when Andreas confirms it, and "Preprint, arXiv" for preprints. For a long
+author list, `authorsshort` is shown in the list instead.
 
 ## Experience
 
