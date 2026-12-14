@@ -12,16 +12,20 @@
   background-color: white;
 }
 
-.page-section--publications {
+.page-section--projects {
   background-color: #f0f0f0;
 }
 
-.page-section--experience {
+.page-section--publications {
   background-color: white;
 }
 
-.page-section--contact {
+.page-section--experience {
   background-color: #f0f0f0;
+}
+
+.page-section--contact {
+  background-color: white;
 }
 
 .page-section--footer {
@@ -38,6 +42,7 @@
 /* Section headings: one size, and no top margin so that
    --section-space alone sets the distance to the top of the band */
 .bio-intro > h1,
+.projects > h1,
 .publications > h1,
 .experience > h1,
 .contact > h1 {
@@ -46,7 +51,8 @@
   line-height: 1.3;
 }
 
-.bio-intro {
+/* The opening line may run wider than the text below it */
+.bio-intro > p:not(.bio-lead) {
   max-width: var(--reading-width);
 }
 

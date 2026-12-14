@@ -1,5 +1,7 @@
 {{ define "main" }}
-  <div class="text-page">
+  <div class="projects-page">
+    <h1>{{ .Title }}</h1>
     {{ .Content }}
+    {{ partial "project-cards.html" .RegularPages }}
   </div>
 {{ end }}

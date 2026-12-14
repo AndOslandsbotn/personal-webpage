@@ -1,0 +1,150 @@
+/* ===== Projects: cards on the home page and on /projects/ ===== */
+
+.projects-page {
+  max-width: var(--section-width);
+  margin-inline: auto;
+  padding: var(--section-space) var(--page-gutter);
+}
+
+.projects-page > h1 {
+  margin-top: 0;
+}
+
+/* Three next to each other on a laptop, two on a tablet, one on a phone */
+.project-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  position: relative; /* the link covers the whole card */
+}
+
+.project-picture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.project-card:hover .project-picture {
+  border-color: #8a8a8a;
+}
+
+.project-picture img,
+.project-picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-picture canvas {
+  visibility: hidden;
+}
+
+.project-picture canvas.is-ready {
+  visibility: visible;
+}
+
+.project-title {
+  margin: 0.6rem 0 0;
+  font-size: var(--fs-lg);
+  line-height: 1.35;
+}
+
+.project-title a {
+  color: var(--color-strong);
+  font-weight: 600;
+}
+
+.project-title a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.project-title a:focus-visible {
+  outline: none;
+}
+
+.project-title a:focus-visible::after {
+  outline: 2px solid var(--color-strong);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+}
+
+.project-card p {
+  margin: 0.2rem 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+/* Above the link. The sign is two bars, or a triangle when the picture stands still. */
+.project-pause {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.project-pause[hidden] {
+  display: none;
+}
+
+.project-pause span {
+  width: 0.65rem;
+  height: 0.75rem;
+  border: solid #6b6b6b;
+  border-width: 0 0.2rem;
+  box-sizing: border-box;
+}
+
+.project-pause.is-paused span {
+  width: 0;
+  height: 0;
+  border-color: transparent transparent transparent #6b6b6b;
+  border-width: 0.45rem 0 0.45rem 0.75rem;
+}
+
+.project-pause:hover span {
+  border-color: var(--color-strong);
+}
+
+.project-pause.is-paused:hover span {
+  border-color: transparent transparent transparent var(--color-strong);
+}
+
+.project-pause:focus-visible {
+  outline: 2px solid var(--color-strong);
+  outline-offset: -4px;
+}
+
+/* ===== The page around a demo ===== */
+
+/* The demo sits between the title and the text: close the gap on both sides */
+.project-page > .text-page:first-child {
+  padding-bottom: 0;
+  text-align: center; /* like the controls below it */
+}
+
+.project-page > .text-page:last-child {
+  padding-top: var(--space-3);
+}

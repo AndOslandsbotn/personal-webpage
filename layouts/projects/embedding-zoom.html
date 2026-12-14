@@ -1,0 +1,118 @@
+{{ define "main" }}
+{{- /* LVM and UMAP side by side. Script: assets/js/embedding-demo.js, which enables the controls once the maps are drawn.
+       The data comes from tools/export_embedding_demo.py and tools/time_on_processor.py. */ -}}
+{{- $measured := (unmarshal (.Resources.Get "demo.json").Content).measured -}}
+{{- $processor := unmarshal (.Resources.Get "processor.json").Content -}}
+<article class="project-page">
+  <div class="text-page">
+    <h1>{{ .Title }}</h1>
+    <p>This project builds on my own research: Localized Voltage Maps (LVM), the algorithm my co-authors and I present in the paper <a href="{{ with site.GetPage "/publications/sfv-2026" }}{{ .RelPermalink }}{{ end }}">Structure from Voltage</a>.</p>
+    <p>Here, LVM and another method, UMAP, have mapped the same 50,000 handwritten digits. Each dot is one digit, and similar digits lie close together. Draw a digit of your own, and both find its place.</p>
+  </div>
+
+  <div class="duo" data-files="{{ .RelPermalink }}" data-dimension="2">
+    <div class="duo-controls" role="group" aria-label="Both maps">
+      <button type="button" class="demo-button" data-dims="2" aria-pressed="true" disabled>2D</button>
+      <button type="button" class="demo-button" data-dims="3" aria-pressed="false" disabled>3D</button>
+      <button type="button" class="demo-button" data-do="whole" disabled>Whole maps</button>
+    </div>
+
+    <div class="duo-sides">
+      <div class="duo-pad" role="group" aria-label="Draw a digit">
+        <canvas class="demo-pad-canvas" width="320" height="320" role="img" aria-label="Drawing pad. Draw with a mouse, pen or finger, or use Try one."></canvas>
+        <div class="duo-pad-side">
+          <p>Draw a digit from 0 to 9 here.</p>
+          <div class="duo-seen"><canvas class="demo-pad-seen" width="56" height="56" aria-hidden="true"></canvas><span>What both see</span></div>
+          <div class="duo-similar"><span>The 10 most similar pictures, compared pixel by pixel. The lines go to them.</span><canvas width="156" height="60" aria-hidden="true"></canvas></div>
+          <div class="demo-pad-buttons">
+            <button type="button" class="demo-button" data-do="clear" disabled>Clear</button>
+            <button type="button" class="demo-button" data-do="example" disabled>Try one</button>
+            <button type="button" class="demo-button" data-do="closer" disabled>Zoom to it</button>
+          </div>
+        </div>
+      </div>
+
+      {{- range slice
+        (dict "name" "lvm" "title" "LVM" "loading" "Loading the model of its region…" "error" "LVM's model could not be loaded. Draw again to retry.")
+        (dict "name" "umap" "title" "UMAP" "loading" "Loading all 50,000 pictures. UMAP needs them to place a new one…" "error" "The pictures for UMAP could not be loaded. Draw again to retry.") }}
+      <section class="view" data-view="{{ .name }}" aria-label="{{ .title }}" data-loading="{{ .loading }}" data-error="{{ .error }}">
+        <div class="view-head">
+          <h2>{{ .title }}</h2>
+          {{- if eq .name "lvm" }}
+          <div class="view-levels" role="group" aria-label="LVM's level">
+            <button type="button" class="demo-button" data-level="0" aria-pressed="true" disabled>Level 1</button>
+            <button type="button" class="demo-button" data-level="1" aria-pressed="false" disabled>Level 2</button>
+          </div>
+          {{- else }}
+          <p class="view-levels">One level</p>
+          {{- end }}
+        </div>
+        <div class="view-stage">
+          <canvas class="view-dots" aria-hidden="true"></canvas>
+          <canvas class="view-marks" role="application" tabindex="0" aria-label="{{ .title }}'s map of 50,000 handwritten digits, coloured by digit. Arrow keys move or turn the map, plus and minus zoom."></canvas>
+          <p class="view-message" role="status"></p>
+          <noscript><p class="view-message">The maps need JavaScript.</p></noscript>
+        </div>
+        <div class="view-zoom" role="group" aria-label="Zoom {{ .title }}">
+          <button type="button" class="demo-button" data-zoom="1.5" aria-label="Zoom in" disabled>+</button>
+          <button type="button" class="demo-button" data-zoom="0.6667" aria-label="Zoom out" disabled>&minus;</button>
+        </div>
+        <div class="view-result">
+          <p><strong class="view-answer"></strong> <span class="view-note"></span></p>
+          <div class="view-timing"><span class="view-track"><span class="view-time-bar"></span></span><span class="view-time"></span></div>
+        </div>
+      </section>
+      {{- end }}
+    </div>
+    <p class="demo-spoken duo-spoken" role="status"></p>
+
+    <div class="duo-legend" role="group" aria-label="Highlight a digit">
+      {{- range seq 0 9 }}
+      <button type="button" class="duo-legend-item" data-digit="{{ . }}" aria-pressed="false" disabled><span class="demo-swatch" aria-hidden="true"></span>{{ . }}</button>
+      {{- end }}
+    </div>
+
+    <p class="duo-help">Drag to move a 2D map or turn a 3D one, and hold Shift to move a 3D map. Hold Ctrl (or Cmd) and scroll to zoom, or click the map first and then scroll. On a phone, use two fingers.</p>
+
+    <div class="duo-race">
+      <button type="button" class="demo-button is-primary" data-do="race" disabled>Place 5,000 new digits</button>
+      <p>Both place 5,000 digits that they have not seen, in slow motion: 50 times slower than measured. <span class="duo-nowrap"><span class="duo-wrong-dot" aria-hidden="true"></span>Black dots</span> are placed among the wrong digits.</p>
+    </div>
+
+    {{- range $dims := slice 2 3 }}
+    {{- $m := index $measured (printf "%dd" $dims) }}{{ $p := index $processor (printf "%dd" $dims) }}
+    {{- $rows := slice
+      (dict "name" "Wrong digits, of 5,000 new ones" "values" $m.wrong "format" "%.0f")
+      (dict "name" "Similar pictures not found nearby, of 10" "values" $m.lost "format" "%.1f")
+      (dict "name" "Time to place 5,000 digits, graphics card" "values" $m.place "format" "%.3f s")
+      (dict "name" "Time to place 5,000 digits, processor" "values" $p.place "format" "%.3f s")
+      (dict "name" "Time to make the map, graphics card" "values" $m.fit "format" "%.1f s")
+      (dict "name" "Data kept to place new digits" "values" (slice (div (index $m.bytes 0) 1e6) (div (index $m.bytes 1) 1e6)) "format" "%.1f MB") }}
+    <div class="duo-score" data-for="{{ $dims }}">
+      <h2>In {{ $dims }}D, shorter is better</h2>
+      {{- range $rows }}
+      {{- $a := float (index .values 0) }}{{ $b := float (index .values 1) }}{{ $most := math.Max $a $b }}{{ $format := .format }}
+      <div class="duo-row">
+        <p>{{ .name }}</p>
+        <dl>
+          {{- range slice (slice "LVM" $a (lt $a $b)) (slice "UMAP" $b (lt $b $a)) }}
+          <div{{ if index . 2 }} class="is-best"{{ end }}>
+            <dt>{{ index . 0 }}</dt>
+            <dd><span class="duo-bar" style="--share: {{ div (index . 1) $most }}"></span><span>{{ printf $format (index . 1) }}{{ if index . 2 }} <span class="duo-best">best</span>{{ end }}</span></dd>
+          </div>
+          {{- end }}
+        </dl>
+      </div>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+
+  <div class="text-page">
+    {{ .Content }}
+  </div>
+</article>
+
+{{ $js := slice (resources.Get "js/digits.js") (resources.Get "js/pictures.js") (resources.Get "js/lvm-charts.js") (resources.Get "js/umap-place.js") (resources.Get "js/embedding-demo.js") | resources.Concat "js/embedding-demo-page.js" | resources.Minify }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}
