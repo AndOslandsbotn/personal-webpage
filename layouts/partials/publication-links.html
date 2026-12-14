@@ -1,0 +1,9 @@
+{{- /* Links to the paper, its code and a demo. The page says which paper, for screen readers. */ -}}
+{{- with .Params.links }}
+<p class="pub-links">
+  {{- range . }}
+  {{- $external := hasPrefix .url "http" }}
+  <a href="{{ .url }}"{{ if $external }} target="_blank" rel="noopener"{{ end }} aria-label="{{ .name }}: {{ $.Title }}">{{ .name }}</a>
+  {{- end }}
+</p>
+{{- end }}

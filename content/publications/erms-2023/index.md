@@ -2,9 +2,13 @@
 title: Effective resistance in metric spaces
 description: "Shows that effective resistance between small regions of a point cloud, with density-scaled edge weights, has a non-trivial limit as the sample grows."
 authors: Robi Bhattacharjee, Alexander Cloninger, Yoav Freund, Andreas Oslandsbotn
-venue: arXiv
+venue: "Preprint, arXiv"
 year: 2023
 figure: ratio_ers_factor2.svg
+summary: "Shows how resistance between regions stays meaningful as a point cloud grows."
+links:
+  - name: Paper
+    url: https://arxiv.org/abs/2306.15649
 ---
 
 ## Abstract
