@@ -1,6 +1,6 @@
 ---
 title: Andreas Oslandsbotn
-description: "Andreas Oslandsbotn is a Machine Learning Engineer at OptoScale working on machine vision, with a PhD in Computer Science from the University of Oslo."
+description: "Andreas Oslandsbotn is a Senior Machine Learning Engineer at Zivid, with a PhD in Computer Science from the University of Oslo."
 profilepic: profilepicture.jpg
 social:
   - name: linkedin

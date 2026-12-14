@@ -6,8 +6,14 @@
   --section-space: clamp(3rem, 2.5rem + 2.5vw, 4.5rem);
   --page-gutter: clamp(1.25rem, 4vw, 2.5rem);
 
-  /* Rendered height of the sticky header, for sticky and anchor offsets */
-  --header-height: 2.6rem;
+  /* Height of the sticky header. Sets the bar itself (.menu) as well as the
+     sticky and anchor offsets, so they always agree. */
+  --header-height: 2.75rem;
+
+  /* Colours */
+  --color-muted: #555;
+  --color-strong: #1a1a1a;
+  --color-line: #e5e5e5;
 
   /* Type scale */
   --fs-section: clamp(1.65rem, 1.5rem + 0.6vw, 1.9rem);
@@ -34,7 +40,7 @@
 
 @media (min-width: 850px) {
   :root {
-    --header-height: 2.85rem;
+    --header-height: 4.75rem; /* name and a row of links */
   }
 }
 
