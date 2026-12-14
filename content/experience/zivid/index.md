@@ -1,6 +1,6 @@
 ---
 title: Senior Machine Learning Engineer
-description: "Andreas Oslandsbotn is a Senior Machine Learning Engineer at Zivid, which makes 3D cameras for robots."
+description: "Andreas Oslandsbotn is a Senior Machine Learning Engineer at Zivid, a company in 3D machine vision for industrial robotics."
 current: true
 timeline: Jan. 2027 - present
 company: Zivid
@@ -12,4 +12,4 @@ weight: 8
 
 ### Summary
 
-Zivid makes 3D colour cameras and software that let industrial robots see. I work on computer vision.
+Zivid is a company in 3D machine vision for industrial robotics. I work on computer vision.
