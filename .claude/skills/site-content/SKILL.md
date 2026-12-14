@@ -58,6 +58,13 @@ does not show at all. The last two are for the degree entries: they also use
 `thesistype` and `thesistitle`, and `phd` uses `companylogo`, `universitylogo` and
 `university` in place of `figure`.
 
+## Project
+
+A folder in `content/projects/` with `index.md` and `preview.png` (4:3). It becomes a
+card on the home page and on `/projects/`. The card shows `title` and `description`.
+Keep the description to 15 words at most: the build stops if it is longer
+(`layouts/partials/project-cards.html`).
+
 ## Blog post
 
 Create `content/blog/<slug>/index.md` with `title`, `date` and `draft: true`.

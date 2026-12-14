@@ -1,26 +1,29 @@
 .site-header {
-  container-type: inline-size;
-
   font-size: var(--fs-sm);
-  
+
   position: sticky;
   top: 0;
   z-index: 10000;
-  
+
   background: white;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 0 var(--color-line); /* a line that adds no height */
 }
 
 .site-title {
+  color: var(--color-muted);
   font-size: 1.5em;
   font-weight: 300;
   white-space: nowrap;
-  margin: 0;
 }
 
 .site-title:hover {
-  color: #333;
+  color: var(--color-strong);
   text-decoration: none;
+}
+
+.site-title:focus-visible {
+  outline: 2px solid var(--color-strong);
+  outline-offset: 2px;
 }
 
 @media (min-width: 850px) {
@@ -29,3 +32,9 @@
   }
 }
 
+/* Without JavaScript the links are always open, too tall to keep on screen */
+@media (scripting: none) and (max-width: 849.98px) {
+  .site-header {
+    position: static;
+  }
+}

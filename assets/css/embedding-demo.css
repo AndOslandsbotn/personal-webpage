@@ -1,0 +1,503 @@
+/* ===== The embedding demo: LVM and UMAP side by side ===== */
+
+.duo {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+}
+
+.duo p {
+  margin: 0;
+}
+
+.duo-controls,
+.duo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.demo-button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--color-strong);
+  background: white;
+  border: 1px solid #8a8a8a;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.demo-button:hover,
+.duo-legend-item:hover {
+  background: #f2f2f2;
+}
+
+.demo-button.is-primary,
+.demo-button[aria-pressed="true"] {
+  color: white;
+  background: var(--color-strong);
+  border-color: var(--color-strong);
+}
+
+.demo-button.is-primary:hover:not(:disabled),
+.demo-button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #3a3a3a;
+}
+
+.demo-button:disabled,
+.duo-legend-item:disabled {
+  color: #767676;
+  background: white;
+  border-color: var(--color-line);
+  cursor: default;
+}
+
+.demo-button:focus-visible,
+.duo-legend-item:focus-visible {
+  outline: 2px solid var(--color-strong);
+  outline-offset: 2px;
+}
+
+/* On phones: the pad, and the two maps next to each other below it */
+.duo-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  scroll-margin-top: calc(var(--header-height) + 0.5rem);
+}
+
+/* The pad */
+.duo-pad {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 0.6rem var(--space-2);
+  padding: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+}
+
+.duo-pad-side {
+  display: contents;
+}
+
+.duo-pad-side > p {
+  display: none; /* the heading of the page says it too */
+}
+
+.demo-pad-canvas {
+  flex: none;
+  width: 9rem;
+  height: 9rem;
+  border: 1px solid #8a8a8a;
+  border-radius: 0.5rem;
+  box-sizing: border-box;
+  cursor: crosshair;
+  touch-action: none; /* a finger draws here, and does not scroll */
+}
+
+.duo-seen {
+  display: none;
+}
+
+.demo-pad-seen {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-line);
+  image-rendering: pixelated;
+}
+
+.duo-similar {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.duo-similar canvas {
+  display: block;
+  width: 9.75rem;
+  max-width: 100%;
+  height: auto;
+  margin-top: 0.4rem;
+}
+
+.demo-pad-buttons {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.demo-pad-buttons .demo-button {
+  flex: 1;
+  padding: 0 0.4rem;
+  white-space: nowrap;
+}
+
+/* The maps */
+.view {
+  min-width: 0;
+}
+
+/* The name, and the levels below it or next to it. As high for both maps. */
+.view-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.view h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.view-levels {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  font-size: 0.9rem;
+}
+
+.view-levels .demo-button {
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
+.view-stage {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.view-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.view-marks {
+  cursor: grab;
+}
+
+.view-marks:active {
+  cursor: grabbing;
+}
+
+.view-marks:focus-visible {
+  outline: 2px solid var(--color-strong);
+  outline-offset: -3px;
+  border-radius: 0.75rem;
+}
+
+.view .view-message {
+  position: absolute;
+  top: 40%;
+  left: 0.5rem;
+  right: 0.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.view-zoom {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.view-zoom .demo-button {
+  min-width: 2.75rem;
+  padding: 0 0.7rem;
+}
+
+/* Room for the longest text, so that nothing below moves */
+.view-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 12.5rem;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.view-answer {
+  display: block;
+  min-height: 1.3em;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  color: var(--color-strong);
+}
+
+.view-timing {
+  min-height: 2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.view-track {
+  display: block;
+  height: 0.5rem;
+}
+
+.view-time-bar,
+.duo-bar {
+  display: block;
+  height: 100%;
+  background: #5c5c5c;
+  border-radius: 0 4px 4px 0;
+}
+
+.view-time-bar {
+  width: 0; /* the script sets it */
+}
+
+/* Only for screen readers */
+.duo .demo-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.duo-legend {
+  gap: 0.3rem;
+}
+
+.duo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  font: inherit;
+  color: var(--color-strong);
+  background: white;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.duo-legend-item[aria-pressed="true"] {
+  border-color: var(--color-strong);
+}
+
+.demo-swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+
+.duo .duo-help {
+  max-width: 44rem;
+  margin: var(--space-1) auto var(--space-3);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.duo-race {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem var(--space-2);
+  max-width: 44rem;
+  margin: 0 auto var(--space-3);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.duo-race p {
+  flex: 1 1 16rem;
+}
+
+.duo-nowrap {
+  white-space: nowrap;
+}
+
+.duo-wrong-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.35rem;
+  background: var(--color-strong);
+  border-radius: 50%;
+}
+
+/* The bars of the dimension that the maps show. Each row has its own scale. */
+.duo-score {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  max-width: 60rem;
+  margin: 0 auto;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.duo[data-dimension="2"] .duo-score[data-for="3"],
+.duo[data-dimension="3"] .duo-score[data-for="2"] {
+  display: none;
+}
+
+.duo-score h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.duo-row dl,
+.duo-row dd {
+  margin: 0;
+}
+
+.duo-row dl > div {
+  display: flex;
+  align-items: center;
+}
+
+.duo-row dt {
+  flex: none;
+  width: 3.5rem;
+}
+
+.duo-row dd {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-bar {
+  flex: none;
+  width: max(2px, (100% - 8rem) * var(--share)); /* 8rem: the number after the longest bar */
+  height: 0.75rem;
+}
+
+.duo-row .is-best {
+  font-weight: 600;
+  color: var(--color-strong);
+}
+
+.duo-best {
+  padding: 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+}
+
+@media (min-width: 700px) {
+  .view-head {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+
+  .view-levels .demo-button {
+    padding: 0 0.8rem;
+  }
+
+  .view-result {
+    min-height: 9.5rem;
+  }
+
+  .duo-score {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .duo-score h2 {
+    grid-column: 1 / -1;
+  }
+
+  .duo-pad {
+    justify-content: center;
+  }
+
+  .duo-similar {
+    flex: 0 1 12rem;
+  }
+
+  .demo-pad-buttons {
+    flex: 0 0 8rem;
+    flex-direction: column;
+  }
+}
+
+/* The pad between the maps */
+@media (min-width: 900px) {
+  .view-result {
+    min-height: 8rem;
+  }
+
+  .duo-sides {
+    grid-template-columns: 1fr 12rem 1fr;
+    gap: var(--space-2);
+  }
+
+  .duo-pad {
+    flex-flow: column;
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    justify-content: flex-start;
+    margin-top: 3.15rem; /* level with the maps */
+  }
+
+  .view[data-view="lvm"] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .duo-pad-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .duo-pad-side > p {
+    display: block;
+  }
+
+  .demo-pad-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .duo-seen {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .duo-similar,
+  .demo-pad-buttons {
+    flex: none;
+  }
+
+  .duo-similar canvas {
+    width: 100%;
+  }
+
+  .demo-pad-buttons {
+    flex-flow: row wrap;
+  }
+}

@@ -17,10 +17,20 @@
 }
 
 .bio-intro {
+  container-type: inline-size; /* .bio-lead scales with this width */
   font-size: 1.1em;
   line-height: 1.4;
 }
 
+/* The goal that opens the About text. Always on one line: the text is about 27em
+   wide, so it shrinks with the column. Adjust the cqi value if the text changes. */
+.bio-lead {
+  font-size: min(1.5em, 3.55cqi);
+  white-space: nowrap;
+  font-style: italic;
+  line-height: 1.35;
+  color: #1a1a1a;
+}
 
 .bio-details {
   display: grid;

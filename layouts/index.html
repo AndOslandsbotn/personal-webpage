@@ -24,6 +24,15 @@
         </div>
       </section>
 
+      <section class="page-section page-section--projects" id="projects">
+        <div class="section-container">
+          <div class="projects">
+            <h1>Projects</h1>
+            {{ partial "project-cards.html" (site.GetPage "/projects").RegularPages }}
+          </div>
+        </div>
+      </section>
+
       <section class="page-section page-section--publications" id="publications">
         <div class="section-container">
           <div class=content-container>
