@@ -10,9 +10,9 @@ figure: ucsddeco.svg
 ---
 
 ### Summary
-_Supervisor: Prof. Alexander cloninger_ 
+_Supervisor: Prof. Alexander Cloninger_ 
 
-As part of my PhD I completed a Research stay at UCSD working with Prof. Alexander Cloninger and Prof. Yoav Freund, the main focus was scalable representation learning for high-dimensional data.
+As part of my PhD I completed a research stay at UCSD working with Prof. Alexander Cloninger and Prof. Yoav Freund, the main focus was scalable representation learning for high-dimensional data.
 
 - Developed methods for low-dimensional representations that preserve local structure while remaining computationally scalable
 

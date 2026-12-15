@@ -26,4 +26,4 @@ Grounded in statistical learning theory, I designed learning methods that reform
 
 - Applications to large-scale datasets and inverse problems, demonstrating reliable performance with significantly reduced computational cost
 
-Overall, the work focus on theoretical guarantees and practical scalability, with relevance to perception, representation learning, and learning systems used in computer vision and robotics.
+Overall, the work focuses on theoretical guarantees and practical scalability, with relevance to perception, representation learning, and learning systems used in computer vision and robotics.
