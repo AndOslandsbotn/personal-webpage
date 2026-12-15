@@ -1,4 +1,5 @@
-// The effective resistance demo. Classic script, no dependencies; load er-core.js and the data files first.
+// The effective resistance demo. Classic script, no dependencies; load er-core.js, er-paint.js and the data files first, and
+// er-closing.js with its data for the second tab.
 //
 // Every <div class="er-demo"></div> becomes a cloud of points with three places A, B and C, and four charts of the
 // resistance between them, one for each way to measure it. The numbers and the words about them come from the values that
@@ -8,6 +9,7 @@
 (() => {
   'use strict';
 
+  const { clamp, rotation, normals, toneOf, NO_TONE, SHADES, PAINT, size, dot, surface, worker, credit } = ERPaint;
   const NAMES = ['A', 'B', 'C'];
   const PAIRS = [['A', 'B'], ['A', 'C']];
   // `limit`: the limit for eps -> 0, with a fixed rho
@@ -24,14 +26,10 @@
   ];
   const STEP = 700;          // ms per net when the net refines by itself
   const LEAST = [Math.log10(300), Math.log10(6)]; // height of the charts, at least: counting measure, Voronoi-mass measure
-  const RAMP = ['#12707a', '#8fb9b8', '#e9dccb', '#dc8f6f', '#b23a2e'].map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)));
-  const UNKNOWN = [200, 194, 186];
-  const SHADES = 12, TONES = 64;
   const SLIP = 5;            // px: a press that moves less than this is a click or a tap, and not a drag
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const tap = matchMedia('(pointer: coarse)').matches ? 'tap' : 'click';
-  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
   const ease = t => t * t * (3 - 2 * t);
   const number = (x, options) => x.toLocaleString('en', options);
   const count = n => number(n);
@@ -49,56 +47,7 @@
     return values[pair] === 0 ? `${p} and ${q} overlap.` : `${p} and ${q} are not connected.`;
   }
 
-  /* The calculation: in a worker, or here if the browser gives none */
-
-  function calculate(receive) {
-    const clouds = [];       // what the calculator has to know, in case it has to move
-    let question, ask;
-    const here = () => { ask = ER.calculator(receive); [...clouds, question].forEach(q => q && ask(q)); };
-    try {
-      const url = URL.createObjectURL(new Blob([`const ask = ${ER.source}.calculator(postMessage.bind(self)); onmessage = e => ask(e.data);`], { type: 'text/javascript' }));
-      const worker = new Worker(url);
-      worker.onmessage = event => receive(event.data);
-      worker.onerror = event => { event.preventDefault(); worker.terminate(); here(); };
-      ask = q => worker.postMessage(q);
-    } catch { here(); }
-    return q => {
-      if (q.cloud) clouds.push(q); else question = q;
-      ask(q);
-    };
-  }
-
   /* Geometry */
-
-  // Turned by `yaw` about the upright axis, then by `pitch` about the level one. Screen: x right, y up, z towards the viewer.
-  function rotation([yaw, pitch]) {
-    const c = Math.cos(yaw), s = Math.sin(yaw), d = Math.cos(pitch), t = Math.sin(pitch);
-    return [c, 0, s, t * s, d, -t * c, -d * s, t, d * c];
-  }
-
-  // The direction in which the points around each point vary least: across the surface. Gives the clamp its light.
-  function normals(X, n, radius) {
-    const { start, to } = ER.links(X, n, 3, radius), N = new Float32Array(3 * n);
-    for (let i = 0; i < n; i++) {
-      let xx = 1e-4, yy = 1e-4, zz = 1e-4, xy = 0, xz = 0, yz = 0, mx = 0, my = 0, mz = 0;
-      const m = start[i + 1] - start[i] + 1;
-      for (let k = start[i]; k < start[i + 1]; k++) {
-        const x = X[3 * to[k]] - X[3 * i], y = X[3 * to[k] + 1] - X[3 * i + 1], z = X[3 * to[k] + 2] - X[3 * i + 2];
-        mx += x; my += y; mz += z; xx += x * x; yy += y * y; zz += z * z; xy += x * y; xz += x * z; yz += y * z;
-      }
-      xx -= mx * mx / m; yy -= my * my / m; zz -= mz * mz / m; xy -= mx * my / m; xz -= mx * mz / m; yz -= my * mz / m;
-      const a = yy * zz - yz * yz, b = xz * yz - xy * zz, c = xy * yz - xz * yy;
-      const d = xx * zz - xz * xz, e = xy * xz - xx * yz, f = xx * yy - xy * xy;
-      let v = a > d && a > f ? [a, b, c] : d > f ? [b, d, e] : [c, e, f];
-      for (let round = 0; round < 6; round++) {
-        v = [a * v[0] + b * v[1] + c * v[2], b * v[0] + d * v[1] + e * v[2], c * v[0] + e * v[1] + f * v[2]];
-        const size = Math.hypot(...v) || 1;
-        v = v.map(x => x / size);
-      }
-      N.set(v, 3 * i);
-    }
-    return N;
-  }
 
   // For every point of a net, the nearest point of a coarser net.
   function parents(X, dims, n, coarse) {
@@ -114,16 +63,6 @@
     }
     return parent;
   }
-
-  // Colours: PAINT[shade][tone] for the dots, with a paler one for the surface between them. The last tone is for no voltage.
-  const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-  const css = c => `rgb(${c.map(Math.round)})`;
-  const tones = [...Array.from({ length: TONES + 1 }, (_, tone) => {
-    const at = tone / TONES * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(at));
-    return mix(RAMP[i], RAMP[i + 1], at - i);
-  }), UNKNOWN];
-  const PAINT = Array.from({ length: SHADES + 1 }, (_, shade) => tones.map(c => css(c.map(x => x * (0.72 + 0.28 * shade / SHADES)))));
-  const PALE = tones.map(c => css(mix(c, [255, 255, 255], 0.5)));
 
   /* One example: its data, where the places are, and what is known about them */
 
@@ -159,8 +98,33 @@
 
   let demos = 0;
 
-  function build(root) {
+  // The tabs, if er-closing.js is there
+  function build(host) {
     const id = `er-demo-${++demos}`;
+    if (!self.ERClosing || !self.ER_CLOSING) { settling(host, id); return; }
+    const names = ['A distance that settles', 'Close in space, far along the object'];
+    host.innerHTML = `<div class="er-demo-tabs" role="tablist" aria-label="Demos">${names.map((name, i) => (
+      `<button type="button" role="tab" id="${id}-tab${i}" aria-controls="${id}-panel${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}">${name}</button>`)).join('')}</div>${
+      names.map((_, i) => `<div role="tabpanel" id="${id}-panel${i}" aria-labelledby="${id}-tab${i}"${i ? ' hidden' : ''}></div>`).join('')}`;
+    const tabs = [...host.querySelectorAll('[role=tab]')], panels = [...host.querySelectorAll('[role=tabpanel]')];
+    let closing = null;
+    const choose = i => {
+      tabs.forEach((tab, j) => { tab.setAttribute('aria-selected', String(i === j)); tab.tabIndex = i === j ? 0 : -1; panels[j].hidden = i !== j; });
+      if (i === 1) closing ||= ERClosing(panels[1], `${id}-closing`);
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(i));
+      tab.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        choose(1 - i);
+        tabs[1 - i].focus();
+      });
+    });
+    settling(panels[0], id);
+  }
+
+  function settling(root, id) {
     const examples = EXAMPLES.filter(e => ER_DATA[e.key]);
     root.innerHTML = `
       <div class="er-demo-sides">
@@ -197,6 +161,7 @@
           </div>
         </div>
       </div>
+      <details class="er-demo-more"><summary>Details</summary>
       <table class="er-demo-theory">
         <caption>Limits as ε → 0</caption>
         <thead><tr><td></td><th scope="col">Counting measure</th><th scope="col">Voronoi-mass measure</th></tr></thead>
@@ -205,12 +170,13 @@
       </table>
       <p class="er-demo-notes">Log–log axes: <i>R</i> against the number of cover centers, relative to <i>R</i>(A, C) on the coarsest cover.
         deg: degree. Cap: capacity. <i>f</i>: density. ρ: the longest edge. <i>K</i>: depends on ρ.</p>
-      <details class="er-demo-numbers"><summary>Values</summary><table></table></details>
+      <table class="er-demo-numbers"></table>
+      </details>
       <p class="er-demo-hidden" id="${id}-keys">Move it with the arrow keys. Or press Enter to pick it up, and ${tap} its new position. Escape lets go.</p>
       <p class="er-demo-hidden" aria-live="polite"></p>`;
 
     const $ = selector => root.querySelector(selector), $$ = selector => [...root.querySelectorAll(selector)];
-    const stage = $('.er-demo-stage'), canvas = $('.er-demo-cloud'), pen = canvas.getContext('2d');
+    const stage = $('.er-demo-stage'), canvas = $('.er-demo-cloud');
     const circles = $$('.er-demo-place'), slider = $('input'), live = $('[aria-live]');
     const ways = $$('.er-demo-way').map(way => ({ svg: way.querySelector('svg') }));
 
@@ -228,11 +194,11 @@
 
     /* Calculating */
 
-    const ask = calculate(answer => {
+    const ask = worker('calculator', answer => {
       if (answer.id !== job || answer.name !== E.key) return; // outdated
       if ('reach' in answer) finish(answer.reach);
       else take(answer);
-    });
+    }, question => question.cloud);
 
     function request(quick) {
       if (quick && rushing) { again = true; return; }
@@ -335,32 +301,9 @@
       const from = k < E.fresh || !E.fresh ? k : E.fresh - 1;
       const volt = E.nets[from]?.volt;
       const parent = from === k ? null : (E.parents[`${k} ${from}`] ||= parents(E.cloud.X, E.dims, n, E.count[from]));
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.round(width * ratio), h = Math.round(height * ratio);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-      pen.clearRect(0, 0, width, height);
-      const flat = E.dims === 2, side = eps * scale, N = E.normals, M = E.matrix;
-      const order = flat ? E.order[k] : Uint32Array.from({ length: n }, (_, i) => i).sort((i, j) => S[3 * i + 2] - S[3 * j + 2]);
-      const dot = (i, size, colour) => {
-        pen.fillStyle = colour;
-        pen.beginPath();
-        pen.arc(S[3 * i], S[3 * i + 1], size, 0, 7);
-        pen.fill();
-      };
-      for (const i of order) {
-        let size = 0.42 * side, shade = SHADES;
-        if (flat) size = side * (0.2 + 0.38 * Math.sqrt(Math.min(1, mass[i] / E.heavy[k])));
-        else {
-          // Light from above on the left. Normals point towards the viewer, as only that side is seen.
-          const x = N[3 * i], y = N[3 * i + 1], z = N[3 * i + 2], depth = M[6] * x + M[7] * y + M[8] * z;
-          const light = (-0.35 * (M[0] * x + M[1] * y + M[2] * z) + 0.5 * (M[3] * x + M[4] * y + M[5] * z) + 0.79 * depth) * Math.sign(depth || 1);
-          shade = Math.round(SHADES * clamp(0.25 + 0.85 * light, 0, 1));
-        }
-        const tone = volt ? Math.round(TONES * clamp(volt[parent ? parent[i] : i], 0, 1)) : TONES + 1;
-        if (!flat) dot(i, 0.62 * side, PALE[tone]); // hides what is behind
-        dot(i, size, PAINT[shade][tone]);
-      }
+      const pen = size(canvas, width, height), tone = i => (volt ? toneOf(volt[parent ? parent[i] : i]) : NO_TONE), side = eps * scale;
+      if (E.dims === 3) { surface(pen, S, E.normals, E.matrix, n, side, tone); return; }
+      for (const i of E.order[k]) dot(pen, S[3 * i], S[3 * i + 1], side * (0.2 + 0.38 * Math.sqrt(Math.min(1, mass[i] / E.heavy[k]))), PAINT[SHADES][tone(i)]);
     }
 
     function drawCircles() {
@@ -489,13 +432,12 @@
       slider.max = E.last;
       slider.value = k;
       slider.setAttribute('aria-valuetext', `${count(E.count[k])} cover centers`);
-      slider.style.setProperty('--er-part', E.last ? k / E.last : 1);
       write($('output'), `${count(E.count[k])} centers`);
     }
 
     // Only new values. Nets that are still to come have a row already, so that the table keeps its height.
     function fillTable() {
-      const show = v => (v === 0 ? 'overlap' : v === Infinity ? 'no links' : number(v, { minimumSignificantDigits: 4, maximumSignificantDigits: 4 }));
+      const show = v => (v === 0 ? 'overlap' : v === Infinity ? 'no edges' : number(v, { minimumSignificantDigits: 4, maximumSignificantDigits: 4 }));
       const cells = net => {
         if (!net) return ['…', '…', '…'];
         const [b, c] = net;
@@ -503,7 +445,7 @@
       };
       const body = (title, pick, name = '') => `<tbody${name}><tr><th scope="rowgroup" colspan="4">${title}</th></tr>${E.count.slice(0, E.last + 1).map((n, k) => (
         `<tr><th scope="row">${count(n)}</th>${cells(k < E.fresh && pick(E.nets[k])).map(cell => `<td>${cell}</td>`).join('')}</tr>`)).join('')}</tbody>`;
-      $('.er-demo-numbers table').innerHTML = `<thead><tr><th scope="col">Centers</th><th scope="col">R(A, B)</th><th scope="col">R(A, C)</th><th scope="col">Ratio</th></tr></thead>`
+      $('.er-demo-numbers').innerHTML = `<caption>Values</caption><thead><tr><th scope="col">Centers</th><th scope="col">R(A, B)</th><th scope="col">R(A, C)</th><th scope="col">Ratio</th></tr></thead>`
         + body('1/deg + 1/deg', net => net.ends, ' class="er-demo-ends"') + WAYS.map((way, w) => body(way.title, net => net.values[w])).join('');
     }
 
@@ -730,7 +672,7 @@
       $$('.er-demo-examples button').forEach((button, i) => button.setAttribute('aria-pressed', String(examples[i] === example)));
       hint();
       write($('.er-demo-credit'), E.credit || '');
-      if (E.data.credit) $('.er-demo-credit').innerHTML = `3D scan: ${E.data.credit.replace('CC BY 4.0', '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')}.`;
+      if (E.data.credit) $('.er-demo-credit').innerHTML = credit(E.data.credit);
       scale = Math.min(width, height) / 2 / E.reach;
       sayTurn();
       if (isNew) begin(); else tell();
@@ -784,7 +726,7 @@
     if (!examples.length) return;
     if (!('IntersectionObserver' in window)) { show(examples[0]); return; }
     const watch = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { watch.disconnect(); show(examples[0]); }
+      if (entries.some(e => e.isIntersecting)) { watch.disconnect(); if (!E) show(examples[0]); }
     });
     watch.observe(stage);
   }
