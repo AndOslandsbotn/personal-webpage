@@ -1,0 +1,534 @@
+/* The effective resistance demo (er-demo.js). Uses the colours of the page around it, if it sets them. */
+
+.er-demo {
+  max-width: 78rem;
+  margin: 0 auto;
+  color: var(--color-strong, #1a1a1a);
+  line-height: 1.4;
+}
+
+.er-demo *,
+.er-demo *::before {
+  box-sizing: border-box;
+}
+
+.er-demo p {
+  max-width: none;
+  margin: 0;
+}
+
+.er-demo-sides {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.er-demo-left,
+.er-demo-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The cloud, with a circle for each place */
+.er-demo-stage {
+  position: relative;
+  width: 100%;
+  height: min(70vw, 45vh);
+  min-height: 14rem;
+  isolation: isolate;
+}
+
+.er-demo-cloud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y; /* a swipe up or down scrolls the page */
+}
+
+.er-demo.is-solid .er-demo-cloud {
+  cursor: grab;
+}
+
+.er-demo.is-solid .er-demo-cloud:active {
+  cursor: grabbing;
+}
+
+.er-demo-cloud:focus-visible,
+.er-demo-button:focus-visible,
+.er-demo-net input:focus-visible,
+.er-demo-numbers summary:focus-visible {
+  outline: 2px solid var(--color-strong, #1a1a1a);
+  outline-offset: 2px;
+}
+
+.er-demo-place {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--er-size);
+  height: var(--er-size);
+  margin: calc(var(--er-size) / -2) 0 0 calc(var(--er-size) / -2);
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-strong, #1a1a1a);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--color-strong, #1a1a1a), 0 0 0 4px rgb(255 255 255 / 80%);
+  cursor: grab;
+  touch-action: none; /* a finger moves the circle here, and does not scroll */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.er-demo-place::before {
+  position: absolute;
+  width: max(100%, 2.75rem);
+  height: max(100%, 2.75rem);
+  border-radius: 50%;
+  content: "";
+}
+
+.er-demo-place span {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  max-width: 100%;
+  max-height: 100%;
+  background: rgb(255 255 255 / 88%);
+  border-radius: 50%;
+}
+
+.er-demo-place.is-held {
+  cursor: grabbing;
+}
+
+.er-demo-place.is-behind {
+  opacity: 0.5;
+}
+
+.er-demo.is-picking .er-demo-cloud {
+  cursor: crosshair;
+}
+
+.er-demo-place.is-picked {
+  color: white;
+  opacity: 1;
+  box-shadow: 0 0 0 5px var(--color-strong, #1a1a1a), 0 0 0 7px white;
+}
+
+.er-demo-place.is-picked span {
+  background: var(--color-strong, #1a1a1a);
+}
+
+.er-demo-place:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 5px;
+}
+
+.er-demo-under {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  align-content: start;
+  min-height: 2.8em; /* room for two lines */
+  font-size: 0.9rem;
+  color: var(--color-muted, #555);
+}
+
+.er-demo-key {
+  white-space: nowrap;
+}
+
+.er-demo-key i {
+  display: inline-block;
+  width: 4.5rem;
+  height: 0.6rem;
+  background: linear-gradient(to right, #b23a2e, #dc8f6f, #e9dccb, #8fb9b8, #12707a);
+  border-radius: 0.3rem;
+}
+
+/* Buttons and slider */
+.er-demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.er-demo-examples {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.er-demo-button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--color-strong, #1a1a1a);
+  background: white;
+  border: 1px solid #8a8a8a;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.er-demo-button:hover {
+  background: #f2f2f2;
+}
+
+.er-demo-button[aria-pressed="true"] {
+  color: white;
+  background: var(--color-strong, #1a1a1a);
+  border-color: var(--color-strong, #1a1a1a);
+}
+
+.er-demo-button[aria-pressed="true"]:hover {
+  background: #3a3a3a;
+}
+
+.er-demo-net {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.er-demo-net input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--color-strong, #1a1a1a);
+  cursor: pointer;
+}
+
+.er-demo-net output {
+  min-width: 6.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.er-demo .er-demo-credit {
+  min-height: 2.8em; /* room for two lines */
+  font-size: 0.85rem;
+  color: var(--color-muted, #555);
+}
+
+/* The four charts */
+.er-demo .er-demo-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.er-demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  font-size: 0.9rem;
+}
+
+.er-demo-legend svg {
+  vertical-align: middle;
+}
+
+.er-demo-ways {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.er-demo-way {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+}
+
+.er-demo-way.is-best {
+  border-color: var(--color-strong, #1a1a1a);
+}
+
+.er-demo .er-demo-name {
+  min-height: 2.8em;
+  padding: 0 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.er-demo-plot {
+  position: relative;
+  flex: 1;
+  min-height: 8.5rem;
+}
+
+.er-demo-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.er-demo-plot text {
+  font-size: 0.8rem;
+  fill: var(--color-muted, #555);
+}
+
+.er-demo-plot .is-chosen {
+  font-weight: 700;
+  fill: var(--color-strong, #1a1a1a);
+}
+
+.er-demo-grid,
+.er-demo-axis,
+.er-demo-mark {
+  fill: none;
+  stroke: var(--color-line, #e5e5e5);
+}
+
+.er-demo-axis {
+  stroke: #b5b5b5;
+}
+
+.er-demo-mark {
+  stroke: #8a8a8a;
+}
+
+.er-demo-line {
+  fill: none;
+  stroke: #b23a2e;
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+}
+
+.er-demo-line.is-0 {
+  stroke: #12707a;
+  stroke-dasharray: 6 4;
+}
+
+.er-demo-line.is-ends {
+  stroke: var(--color-strong, #1a1a1a);
+  stroke-width: 2;
+  stroke-dasharray: 0.1 4.5;
+  stroke-linecap: round;
+}
+
+.er-demo-dot {
+  fill: #b23a2e;
+}
+
+.er-demo-dot.is-0 {
+  fill: #12707a;
+}
+
+.er-demo-plot .is-pale {
+  opacity: 0.35;
+}
+
+/* The table with the limits */
+.er-demo-theory {
+  margin-top: 1.25rem;
+  border-collapse: collapse;
+}
+
+.er-demo-theory caption {
+  padding-bottom: 0.3rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.er-demo-theory th,
+.er-demo-theory td {
+  padding: 0.4rem 1.5rem 0.4rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--color-line, #e5e5e5);
+}
+
+.er-demo-theory thead th {
+  font-weight: 400;
+  color: var(--color-muted, #555);
+}
+
+.er-demo-theory tbody th {
+  font-weight: 400;
+}
+
+.er-demo-theory sub {
+  font-size: 0.8em;
+  line-height: 0;
+}
+
+/* From before the last move, while new values are on the way */
+.er-demo .is-old {
+  color: #767676;
+}
+
+.er-demo .er-demo-notes {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-muted, #555);
+}
+
+.er-demo-numbers {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.er-demo-numbers summary {
+  scroll-margin-top: calc(var(--header-height, 0rem) + 0.5rem);
+  width: fit-content;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.er-demo-numbers table {
+  width: 100%;
+  max-width: 30rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.er-demo-numbers th,
+.er-demo-numbers td {
+  padding: 0.2rem 0.3rem;
+  text-align: right;
+  border-bottom: 1px solid var(--color-line, #e5e5e5);
+}
+
+.er-demo-numbers tbody th {
+  font-weight: 400;
+}
+
+.er-demo-numbers tbody th[colspan] {
+  padding-top: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.er-demo-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone, the cloud stays in view while the charts scroll below it */
+@media (max-width: 599px) {
+  .er-demo-sides {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .er-demo-left {
+    display: contents;
+  }
+
+  .er-demo-right {
+    margin-top: 0.75rem;
+  }
+
+  .er-demo-stage {
+    flex: none;
+    background: white;
+  }
+
+  .er-demo-button {
+    padding: 0 0.7rem;
+  }
+
+  .er-demo-theory {
+    width: 100%;
+    font-size: 0.85rem;
+  }
+
+  .er-demo-theory th,
+  .er-demo-theory td {
+    padding-right: 0.5rem;
+  }
+}
+
+@media (max-width: 599px) and (min-height: 520px) {
+  .er-demo-stage {
+    position: sticky;
+    top: var(--header-height, 0rem);
+    z-index: 2;
+    height: clamp(12rem, 33vh, 70vw);
+    min-height: 0;
+    border-bottom: 1px solid var(--color-line, #e5e5e5);
+  }
+
+  .er-demo-controls *,
+  .er-demo-credit a {
+    scroll-margin-top: calc(34vh + 4rem); /* not behind the cloud when it gets the focus */
+  }
+}
+
+/* The cloud beside the charts. It stays in view while a visitor scrolls past charts that are taller than the window. */
+@media (min-width: 600px) {
+  .er-demo-sides {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.25rem;
+  }
+
+  .er-demo-left {
+    position: sticky;
+    top: calc(var(--header-height, 0rem) + 0.5rem);
+    align-self: start;
+  }
+
+  .er-demo-stage {
+    height: min(38vw, 100vh - 20rem);
+  }
+
+  .er-demo-button {
+    padding: 0 0.6rem;
+  }
+}
+
+/* All of it in a low window */
+@media (min-width: 900px) {
+  .er-demo-sides {
+    gap: 2rem;
+  }
+
+  .er-demo-stage {
+    height: clamp(12rem, 100vh - 21rem, 25rem);
+  }
+
+  .er-demo-button {
+    padding: 0 0.8rem;
+  }
+
+  .er-demo-ways {
+    gap: 0.3rem 0.6rem;
+    margin-top: 0.3rem;
+  }
+
+  .er-demo-way {
+    padding: 0.3rem 0.4rem;
+  }
+
+  .er-demo-plot {
+    min-height: 5.5rem;
+  }
+
+  .er-demo .er-demo-name {
+    min-height: 0;
+  }
+}
