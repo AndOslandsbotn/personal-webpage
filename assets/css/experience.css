@@ -1,234 +1,343 @@
+/* ===== Experience: timeline on the home page =====
+   Without JavaScript every entry is open. assets/js/experience-cards.js puts the
+   class "js" on <html>, which closes the entries, and "is-open" on an open card. */
+
 .experience {
   container-type: inline-size;
-  
-  font-size: var(--fs-sm);
-  
-  display: flex;
-  flex-direction: column;
-  gap: 1.5em;
-
-  --timeline-x: 1.25em;
 }
 
 .experience-list {
-  --timeline-x: 1.25em;
+  --exp-gap: var(--space-2);
+  --exp-pad-x: 1rem;
+  --exp-grey: #8a8a8a;
 
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  /* Wide layout only: dates, line and card, measured from the left */
+  --exp-date-width: 10rem;
+  --exp-line-x: 11.5rem; /* the middle of the line and of every dot */
+  --exp-card-x: 13.25rem; /* the text in the cards starts where it does in Publications */
+  --exp-dot-y: calc(1px + 1rem + 0.75rem); /* the middle of the first title line */
 
-  margin: 0;
-  padding-left: 0;
+  display: grid;
+  gap: var(--exp-gap);
+  margin: var(--space-2) 0 0;
+  padding: 0;
   list-style: none;
-}
-
-.experience-list::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: var(--timeline-x);
-
-  width: 2px;
-  background-color: #777;
-
-  display: none;
 }
 
 .experience-item {
   position: relative;
-  display: flex;
-  align-items: center;
+  min-width: 0;
 }
 
+/* ----- Line and dots: off on phones, where the cards need the full width ----- */
+
+.experience-item::before,
 .experience-dot {
-  z-index: 2;
-  
   position: absolute;
-  left: var(--timeline-x);
-  transform: translateX(-50%);
-  
-  width: 1.1em;
-  height: 1.1em;
-  border-radius: 50%;
-  
-  background-color: #fafafa;
-  border: 2px solid #777;
-  box-sizing: border-box;;
-  
   display: none;
 }
 
-.experience-dot--filled {
-  width: 1.4em;
-  height: 1.4em;
-  background-color: #999;   
+/* From the middle of this dot to the middle of the next one */
+.experience-item::before {
+  content: "";
+  top: var(--exp-dot-y);
+  bottom: calc(-1 * (var(--exp-gap) + var(--exp-dot-y)));
+  left: calc(var(--exp-line-x) - 1px);
+  width: 2px;
+  background: var(--exp-grey);
 }
+
+/* Use 10px or 18px: the dot then stands 4px or 8px out on each side of the 2px
+   line, which is a whole number of screen pixels at 125% and 150% zoom too. */
+.experience-dot {
+  --exp-dot: 10px;
+
+  top: calc(var(--exp-dot-y) - var(--exp-dot) / 2);
+  left: calc(var(--exp-line-x) - var(--exp-dot) / 2);
+  width: var(--exp-dot);
+  height: var(--exp-dot);
+  box-sizing: border-box;
+  background: white;
+  border: 2px solid var(--exp-grey);
+  border-radius: 50%;
+}
+
+/* The current job */
+.experience-dot--filled {
+  --exp-dot: 18px;
+
+  background: var(--color-strong);
+  border-color: var(--color-strong);
+  box-shadow: inset 0 0 0 3px white;
+}
+
+/* ----- Card ----- */
 
 .experience-card {
-  flex: 1;
-  position: relative;
-  z-index: 2;
-
-  margin-left: 0;
-  padding: 0.7em 0.9em;
-
-  border: 1px solid #e5e5e5;
-  border-radius: 0.75em;
-  background-color: #fff;
-
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-
-  box-shadow:
-    2px 1px 2px rgba(0, 0, 0, 0.05),
-    0 8px 20px rgba(0, 0, 0, 0.08);
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
 }
 
-.exp-hero {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
+.experience-card:hover {
+  border-color: var(--exp-grey);
 }
 
-.exp-hero img {
-  height: 2.2em;
-  object-fit: contain;
-}
-
-.exp-meta {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.1rem;
+.exp-head {
+  position: relative; /* the button of the title covers this part */
+  padding: 1rem var(--exp-pad-x);
 }
 
 .exp-title {
-  font-size: 1.2em;
-  font-weight: 500;
-  color: #444;
+  margin: 0;
+  font-size: var(--fs-lg);
+  line-height: 1.5rem;
 }
 
-.exp-thesis {
+.exp-toggle {
   display: flex;
-  align-items: center;
-  gap: 0.4em;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-strong);
+  font: inherit;
+  text-align: left;
 }
 
-.exp-thesis-type {
-  font-size: 0.9em;
-  font-weight: 500;
-  color: #444;
+.js .exp-toggle {
+  cursor: pointer;
 }
 
-.exp-thesis-title {
-  font-size: 0.9em;
-  font-weight: 400;
-  color: #666;
+.js .exp-toggle::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  content: "";
 }
 
-.exp-company {
-  font-size: 1.2em;
-  color: #777
+.js .exp-toggle:focus-visible {
+  outline: none;
 }
 
-.exp-details {
-  font-size: 0.9em;
-  font-weight: 400;
-  color: #888;
+.js .exp-toggle:focus-visible::after {
+  outline: 2px solid var(--color-strong);
+  outline-offset: -4px;
+}
 
+.exp-chevron {
+  display: none;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0.4rem 0.2rem 0 0;
+  box-sizing: border-box;
+  border: solid var(--color-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.js .exp-chevron {
+  display: block;
+}
+
+.is-open .exp-chevron {
+  transform: translateY(0.2rem) rotate(-135deg);
+}
+
+.exp-toggle:hover .exp-chevron {
+  border-color: var(--color-strong);
+}
+
+.exp-org {
+  margin: 0.1rem 0 0;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+/* Date and place */
+.exp-when {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4em 1.8em;
+  gap: 0 1.2rem;
+  margin: 0.25rem 0 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-muted);
 
-  /* Hides the separator dot when the location wraps to its own line */
+  /* Hides the separator when the place wraps to its own line */
   overflow-x: clip;
 }
 
-.exp-details span {
+.exp-place {
   position: relative;
-  line-height: 1;
-  white-space: nowrap;
 }
 
-/* Sits in the middle of the column gap, left of the location */
-.exp-details span + span::before {
-  content: "";
+/* Separator in the middle of the gap */
+.exp-place::before {
   position: absolute;
-  left: -0.975em;
-  top: calc(50% - 0.075em);
-
-  width: 0.15em;
-  height: 0.15em;
+  top: calc(50% - 1px);
+  left: calc(-0.6rem - 1px);
+  width: 3px;
+  height: 3px;
+  background: currentColor;
   border-radius: 50%;
-
-  background-color: #666;
+  content: "";
 }
 
-.exp-timeline {
+.exp-thesis {
+  margin: -0.65rem 0 0;
+  padding: 0 var(--exp-pad-x) 1rem;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 
-.exp-location {
+.exp-thesis a {
+  position: relative; /* above the button of the title */
+  padding-block: 0.65rem; /* a larger touch target; does not move the text */
+  color: var(--color-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
+
+.exp-thesis a:focus-visible {
+  outline: 2px solid var(--color-strong);
+  outline-offset: -4px;
+  border-radius: 0.5rem;
+}
+
+/* ----- Details ----- */
 
 .exp-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2em;
-  font-size: 0.9em;
-  opacity: 0;
-  height: 0;
-  overflow: hidden;
-
-  transition:
-    height 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.2s ease;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  padding-inline: var(--exp-pad-x);
 }
 
+.js .exp-content {
+  grid-template-rows: 0fr;
+  visibility: hidden; /* also out of reach for the keyboard and screen readers */
+}
 
-.exp-content p {
-  margin-top: 0.1em;
-  margin-bottom: 0.2em;
+.js .is-open .exp-content {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+/* No vertical padding here: it would stay visible when the card is closed.
+   ::before and ::after make the space instead. */
+.exp-content-inner {
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.exp-content-inner::before {
+  display: block;
+  margin-bottom: 1rem;
+  border-top: 1px solid var(--color-line);
+  content: "";
+}
+
+.exp-content-inner::after {
+  display: block;
+  height: 1.25rem;
+  content: "";
+}
+
+.exp-content h3,
+.exp-content h4 {
+  margin: 1.25rem 0 0;
+  font-size: var(--fs-md);
+  color: var(--color-strong);
+}
+
+.exp-content h4 {
+  font-size: var(--fs-sm);
+}
+
+.exp-content p,
+.exp-content ul {
+  max-width: 36rem;
+  margin: 0.5rem 0 0;
 }
 
 .exp-content ul {
-  padding-left: 1.25em;
+  box-sizing: border-box;
+  padding-left: 1.25rem;
 }
 
-.exp-content.is-open {
-  opacity: 1;
+.exp-content li + li {
+  margin-top: 0.3rem;
 }
 
-/* Timeline: off on phones, where the cards need the full width */
-@container (min-width: 36rem) {
-  .experience-list::before {
-    display: block;
+.exp-content li p {
+  margin: 0;
+}
+
+.exp-content li::marker {
+  color: var(--exp-grey);
+}
+
+.exp-content-inner > :first-child {
+  margin-top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exp-content {
+    transition: grid-template-rows 0.25s ease, visibility 0.25s;
   }
 
+  .exp-chevron {
+    transition: transform 0.25s ease;
+  }
+}
+
+/* ----- Wide: date and place, line, card ----- */
+
+@container (min-width: 40rem) {
+  .experience-list {
+    --exp-pad-x: 1.25rem;
+  }
+
+  .experience-item:not(:last-child)::before,
   .experience-dot {
     display: block;
   }
 
   .experience-card {
-    margin-left: 4em;
-    padding: 0.9em 1.2em;
+    margin-left: var(--exp-card-x);
   }
 
-  .exp-hero img {
-    height: 2.8em;
+  /* Out of the card and into the first column, level with the title */
+  .exp-when {
+    position: absolute;
+    top: 1rem;
+    left: calc(-1px - var(--exp-card-x));
+    display: block;
+    width: var(--exp-date-width);
+    margin: 0;
+    line-height: 1.5rem;
+    overflow-x: visible;
+  }
+
+  .exp-date,
+  .exp-place {
+    display: block;
+  }
+
+  .exp-place {
+    line-height: 1.25rem;
+  }
+
+  .exp-place::before {
+    display: none;
   }
 }
-
-@media (min-width: 850px) {
-  .experience {
-    font-size: var(--fs-md);
-  }
-}
-
-@media (min-width: 1300px) {
-  .experience {
-    font-size: var(--fs-lg);
-  }
-}
-

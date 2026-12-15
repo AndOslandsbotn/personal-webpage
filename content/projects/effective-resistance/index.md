@@ -1,7 +1,10 @@
 ---
-title: Distances that survive more data
-description: "Effective resistance between points and regions of a growing point cloud, live in your browser."
+title: Effective resistance on point clouds
+description: "Compare the resistance between points and between regions as the cloud gets denser."
 layout: effective-resistance
+turning:
+  ramp: ["#12707a", "#74a9a8", "#cdbfa9", "#d98462", "#b23a2e"]
+  across: 135
 ---
 ## The graph
 

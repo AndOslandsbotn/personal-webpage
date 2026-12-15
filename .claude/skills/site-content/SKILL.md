@@ -52,22 +52,20 @@ title: Role
 company: Company
 timeline: Aug 2019 - Jan 2024
 location: Norway
-figure: logo.svg
 weight: 8
-template: default
 ---
 ### Summary
 ```
 
 Higher `weight` shows first. `current: true` fills the timeline dot; only the
-current job has it. `template` must be `default`, `phd` or `master`, or the entry
-does not show at all. The last two are for the degree entries: they also use
-`thesistype` and `thesistitle`, and `phd` uses `companylogo`, `universitylogo` and
-`university` in place of `figure`.
+current job has it. An entry may name a second
+employer in `university`. A PDF in its `thesis/` folder is linked, with `thesistype` and
+`thesistitle` as the words. `template`, `figure` and the logo fields are no longer used.
 
 ## Project
 
-A folder in `content/projects/` with `index.md` and `preview.png` (4:3). It becomes a
+A folder in `content/projects/` with `index.md` and `preview.png` (4:3). With `turning.bin`, the
+picture turns (`tools/export_turning_*.py`). It becomes a
 card on the home page and on `/projects/`. The card shows `title` and `description`.
 Keep the description to 15 words at most: the build stops if it is longer
 (`layouts/partials/project-cards.html`).

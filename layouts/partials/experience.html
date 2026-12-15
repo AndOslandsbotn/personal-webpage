@@ -1,20 +1,8 @@
 <div class="experience">
   <h1>Experience</h1>
-  <ol class="experience-list">
-    {{ $items := where site.RegularPages "Section" "experience" }}
-    {{ range $items.ByWeight.Reverse }}
-      {{ if eq .Params.template "default" }}
-        {{ partial "experience-item.html" . }}
-      {{ end }}
-
-      {{ if eq .Params.template "phd" }}
-        {{ partial "experience-item-phd.html" . }}
-      {{ end }}
-
-      {{ if eq .Params.template "master" }}
-        {{ partial "experience-item-master.html" . }}
-      {{ end }}
-    {{ end }}
+  <ol class="experience-list" role="list">
+    {{- range (where site.RegularPages "Section" "experience").ByWeight.Reverse }}
+    {{ partial "experience-item.html" . }}
+    {{- end }}
   </ol>
 </div>
-

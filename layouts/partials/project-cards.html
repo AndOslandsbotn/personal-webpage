@@ -1,5 +1,6 @@
 {{- /* The projects as cards, on the home page and on /projects/. Context: the pages.
-       A project has preview.png, and may have turning.bin: the dots of a 3D map that turns on top of it (assets/js/turning-map.js). */ -}}
+       A project has preview.png, and may have turning.bin: the dots of a 3D picture that turns on top of it
+       (assets/js/turning-map.js). Its front matter may set `turning`: `ramp`, the colours, and `across`, the dots side by side. */ -}}
 {{- $maxWords := 15 -}}
 {{- $turning := false -}}
 <ul class="project-cards" role="list">
@@ -7,13 +8,14 @@
   {{- if gt (countwords .Description) $maxWords }}
   {{- errorf "%s: the description has %d words. Use at most %d, so that the project cards stay short." .File.Path (countwords .Description) $maxWords }}
   {{- end }}
+  {{- $look := .Params.turning }}
   <li class="project-card">
     <div class="project-picture">
       {{- with .Resources.Get "preview.png" }}
       <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="">
       {{- end }}
       {{- with .Resources.Get "turning.bin" }}{{ $turning = true }}
-      <canvas data-dots="{{ .RelPermalink }}" aria-hidden="true"></canvas>
+      <canvas data-dots="{{ .RelPermalink }}"{{ with $look }} data-ramp="{{ delimit .ramp " " }}" data-across="{{ .across }}"{{ end }} aria-hidden="true"></canvas>
       <button type="button" class="project-pause" aria-label="Pause the turning picture" hidden><span aria-hidden="true"></span></button>
       {{- end }}
     </div>
