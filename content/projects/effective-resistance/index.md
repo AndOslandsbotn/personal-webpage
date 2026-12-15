@@ -1,6 +1,6 @@
 ---
 title: Effective resistance on point clouds
-description: "Compare the resistance between points and between regions as the cloud gets denser."
+description: "Resistance between points and between regions, as the cloud gets denser and a clamp closes."
 layout: effective-resistance
 turning:
   ramp: ["#12707a", "#74a9a8", "#cdbfa9", "#d98462", "#b23a2e"]
@@ -8,12 +8,13 @@ turning:
 ---
 ## The graph
 
-The vertices are the centers of an ε-cover of the point cloud, with an edge between centers closer than ρ. An edge weighs 1 (counting measure), or the product of its two Voronoi masses (Voronoi-mass measure). The cloud is shaded by the voltage from A to C.
+The vertices are the centers of an ε-cover of the point cloud, with an edge between centers closer than ρ. An edge weighs 1 (counting measure), or the product of its two Voronoi masses (Voronoi-mass measure). The cloud is shaded by the voltage.
 
 ## Good to know
 
 - Effective resistance also depends on width, not only on length.
 - The clamp is evenly sampled, so there the counting measure gets the ratios between regions right, although R → 0.
+- The closing clamp is a calculation on this scan, not a result from the paper. Its jaws connect when their nearest points are closer than the longest edge, 6 mm.
 - There are other corrections of the resistance between points, for example in [Getting lost in space](https://papers.nips.cc/paper_files/paper/2010/hash/0d0871f0806eae32d30983b62252da50-Abstract.html).
 
 ## Read more

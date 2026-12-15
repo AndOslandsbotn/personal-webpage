@@ -216,7 +216,47 @@ function core() {
     };
   }
 
-  return { unpack, links, nearest, region, resistance, fourWays, calculator, WAYS };
+  /* The clamp that closes (clamp-closing.js) */
+
+  function unpackClosing({ points, share, side, low, step }) {
+    const X = Float64Array.from(new Uint16Array(bytes(points).buffer), (v, i) => low[i % 3] + step * v);
+    const shares = new Uint16Array(bytes(share).buffer), all = shares.reduce((a, b) => a + b, 0);
+    return { X, n: shares.length, mass: Float64Array.from(shares, v => v / all), side: Float64Array.from(new Int8Array(bytes(side).buffer), v => v / 127) };
+  }
+
+  // The points x, y, z in X, turned around the pivot for an opening in cm. `side` is 1 and -1 for the two rigid halves.
+  function pose(X, side, opening, { pivot, arm }) {
+    const out = Float64Array.from(X), half = Math.asin(opening / 2 / arm);
+    for (let i = 0; i < side.length; i++) {
+      const c = Math.cos(side[i] * half), s = Math.sin(side[i] * half), x = X[3 * i] - pivot[0], y = X[3 * i + 1] - pivot[1];
+      out[3 * i] = pivot[0] + c * x - s * y;
+      out[3 * i + 1] = pivot[1] + s * x + c * y;
+    }
+    return out;
+  }
+
+  // The resistance between the regions at the jaw tips, with the Voronoi-mass measure, and the voltage of every point.
+  function closed(cloud, opening, data, tolerance) {
+    const Y = pose(cloud.X, cloud.side, opening, data), tips = pose(data.tips.flat(), [1, -1], opening, data);
+    const [a, b] = [0, 3].map(i => region(Y, cloud.n, 3, [...tips.subarray(i, i + 3)], data.radius));
+    return resistance(links(Y, cloud.n, 3, data.rho), cloud.mass, a, b, tolerance);
+  }
+
+  // ask({ data }) first, then ask({ opening }) gives { opening, value, volt }. Only the latest question is answered.
+  function closer(answer) {
+    let data, cloud, latest = 0;
+    return function ask(question) {
+      if (question.data) { data = question.data; cloud = unpackClosing(data); return; }
+      const mine = ++latest;
+      setTimeout(() => {
+        if (mine !== latest) return;
+        const { value, volt } = closed(cloud, question.opening, data);
+        answer({ opening: question.opening, value, volt });
+      }, 0);
+    };
+  }
+
+  return { unpack, links, nearest, region, resistance, fourWays, calculator, unpackClosing, pose, closed, closer };
 }
 
 root.ER = core();

@@ -8,7 +8,7 @@ The demo is made and tested there, in demo/. Never edit the copy.
 import sys
 from pathlib import Path
 
-FILES = ["er-core.js", "er-demo.js", "er-demo.css", "half-moon.js", "clamp.js"]
+FILES = ["er-core.js", "er-paint.js", "er-demo.js", "er-closing.js", "er-demo.css", "half-moon.js", "clamp.js", "clamp-closing.js"]
 TO = Path(__file__).resolve().parent.parent / "assets/demos/effective-resistance"
 
 source = Path(sys.argv[1]) / "demo"

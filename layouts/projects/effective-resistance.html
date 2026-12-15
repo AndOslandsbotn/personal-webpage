@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- /* Four ways to measure resistance in a cloud of points. The demo fills .er-demo itself. Its files are a copy:
+{{- /* Effective resistance in a cloud of points, in two tabs. The demo fills .er-demo itself. Its files are a copy:
        see tools/copy_resistance_demo.py. */ -}}
 {{- $demo := "demos/effective-resistance/" -}}
 {{- $css := resources.Get (print $demo "er-demo.css") | resources.Minify }}
@@ -21,7 +21,7 @@
 </article>
 
 {{ $js := slice }}
-{{- range slice "er-core.js" "half-moon.js" "clamp.js" "er-demo.js" }}{{ $js = $js | append (resources.Get (print $demo .)) }}{{ end }}
+{{- range slice "er-core.js" "er-paint.js" "half-moon.js" "clamp.js" "clamp-closing.js" "er-closing.js" "er-demo.js" }}{{ $js = $js | append (resources.Get (print $demo .)) }}{{ end }}
 {{- $js = $js | resources.Concat "js/resistance-demo.js" | resources.Minify }}
 <script src="{{ $js.RelPermalink }}" defer></script>
 {{ end }}
