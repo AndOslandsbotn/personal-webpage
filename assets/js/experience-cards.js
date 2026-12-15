@@ -1,31 +1,13 @@
+// The experience cards open and close with the button in their title. Without JavaScript they are all open.
+// The class is set before the page is drawn, so that the cards do not flash open.
+document.documentElement.classList.add('js');
+
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.experience-card').forEach(card => {
-    const content = card.querySelector('.exp-content');
-
-    if (!content) return;
-
-    card.addEventListener('click', () => {
-      const isOpen = content.classList.contains('is-open');
-
-      if (isOpen) {
-        // CLOSE
-        content.style.height = content.scrollHeight + 'px';
-        content.offsetHeight; // apply the height now: 'auto' cannot animate
-        content.style.height = '0px';
-        content.classList.remove('is-open');
-      } else {
-        // OPEN
-        content.classList.add('is-open');
-        content.style.height = content.scrollHeight + 'px';
-      }
-    });
-
-    content.addEventListener('transitionend', e => {
-      if (e.propertyName !== 'height') return;
-      if (content.classList.contains('is-open')) {
-        content.style.height = 'auto';
-      }
+    const button = card.querySelector('.exp-toggle');
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-expanded', String(card.classList.toggle('is-open')));
     });
   });
 });
-

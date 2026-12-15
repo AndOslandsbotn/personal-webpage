@@ -21,8 +21,8 @@ They are defined in `:root` in `assets/css/base.css`. Read that file for values.
 - `--header-height`: the sticky header's real height, used for sticky and anchor
   offsets. Update it if the header's size changes.
 
-There are no colour tokens. Greys are hard-coded in every file. When you change
-colours in more than one place, add tokens in `base.css` and use those.
+Colours: `--color-muted`, `--color-strong` and `--color-line`. Older files still have hard-coded
+greys. When you change those, use the tokens.
 
 ## Layout
 
@@ -40,9 +40,9 @@ colours in more than one place, add tokens in `base.css` and use those.
   layout, menu, publications. With equal specificity, the later file wins.
 - CSS errors fail silently: the browser drops the rule, and the build still
   passes. Check for missing colons and for missing commas in selector lists.
-- `.exp-content` is collapsed with `height: 0` and opened by
-  `assets/js/experience-cards.js`, which waits for the `height` transition to
-  end. Keep that transition, or change the script in the same piece of work.
+- The experience cards are closed by CSS when `<html>` has the class `js`, and opened with
+  `is-open` on the card (`assets/js/experience-cards.js`). The line and the dots of the timeline
+  share `--exp-line-x`; keep even pixel sizes, so that they have the same middle.
 - The header is sticky, so anchor targets need `scroll-margin-top`.
 
 ## Accessibility floor

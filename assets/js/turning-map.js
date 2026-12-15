@@ -1,12 +1,16 @@
-// The turning 3D maps on the project cards (layouts/partials/project-cards.html).
+// The turning 3D pictures on the project cards (layouts/partials/project-cards.html).
 //
-// data-dots is a file from tools/export_turning_map.py: for each dot x, y and z from 0 to 65535 (16 bit), with one scale for
-// all three, and then for each dot its digit (8 bit). It is fetched when the card is almost in view. Until then, and if
+// data-dots is a file from tools/export_turning_map.py or tools/export_turning_clamp.py: for each dot x, y and z from 0 to
+// 65535 (16 bit), with one scale for all three, and then for each dot its digit (8 bit). With data-ramp, a list of colours, the
+// last value is instead a place on that ramp, from 0 to 255. data-across is how many dots fit side by side. It is fetched when the card is almost in view. Until then, and if
 // anything fails, the still picture below the canvas is there. It is the first moment of the turn.
 document.querySelectorAll('canvas[data-dots]').forEach(canvas => {
   const TURN = 30000; // ms for one round
-  const TILT = 0.25;  // seen a little from above
   const DEPTH = 5;    // distance from the eye to the middle, in half widths of the map
+  const ramp = canvas.dataset.ramp?.split(' ');
+  const COLOURS = ramp || DIGIT_COLOURS;
+  const TILT = ramp ? 0.15 : 0.25; // seen a little from above
+  const ACROSS = Number(canvas.dataset.across) || 190;
   const button = canvas.parentElement.querySelector('.project-pause');
   const gl = canvas.getContext('webgl', { antialias: false });
   if (!gl) return;
@@ -22,10 +26,10 @@ document.querySelectorAll('canvas[data-dots]').forEach(canvas => {
 
   const VERTEX = `
     attribute vec3 place;
-    attribute float digit;
+    attribute float tone;
     uniform vec2 scale; // of the screen's x and y, per unit
     uniform float angle, dot;
-    uniform vec3 colours[10];
+    uniform vec3 colours[${COLOURS.length}];
     varying vec3 colour;
     void main() {
       float x = cos(angle) * place.x + sin(angle) * place.z;
@@ -35,7 +39,9 @@ document.querySelectorAll('canvas[data-dots]').forEach(canvas => {
       float w = 1.0 - z / ${DEPTH.toFixed(1)};
       gl_Position = vec4(vec2(x, y) * scale, -z / 3.0 * w, w);
       gl_PointSize = dot / w;
-      colour = mix(colours[int(digit + 0.5)], vec3(1.0), 0.6 * clamp(0.5 - 0.6 * z, 0.0, 1.0)); // paler at the back
+      float at = tone * ${(ramp ? (ramp.length - 1) / 255 : 1).toFixed(6)} + 0.0001;
+      vec3 own = mix(colours[int(at)], colours[int(min(at + 1.0, ${COLOURS.length - 1}.0))], fract(at));
+      colour = mix(own, vec3(1.0), 0.6 * clamp(${ramp ? '0.1' : '0.5'} - 0.6 * z, 0.0, 1.0)); // paler at the back
     }`;
   const FRAGMENT = `
     precision mediump float;
@@ -69,14 +75,14 @@ document.querySelectorAll('canvas[data-dots]').forEach(canvas => {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     uniform = Object.fromEntries(['scale', 'angle', 'dot', 'colours'].map(key => [key, gl.getUniformLocation(program, key)]));
-    [['place', 3, gl.FLOAT, places], ['digit', 1, gl.UNSIGNED_BYTE, new Uint8Array(buffer, 6 * count)]].forEach(([name, size, type, data]) => {
+    [['place', 3, gl.FLOAT, places], ['tone', 1, gl.UNSIGNED_BYTE, new Uint8Array(buffer, 6 * count)]].forEach(([name, size, type, data]) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       const at = gl.getAttribLocation(program, name);
       gl.enableVertexAttribArray(at);
       gl.vertexAttribPointer(at, size, type, false, 0, 0);
     });
-    gl.uniform3fv(uniform.colours, DIGIT_COLOURS.flatMap(colour => [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255)));
+    gl.uniform3fv(uniform.colours, COLOURS.flatMap(colour => [1, 3, 5].map(at => parseInt(colour.slice(at, at + 2), 16) / 255)));
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(1, 1, 1, 1);
   }
@@ -94,10 +100,11 @@ document.querySelectorAll('canvas[data-dots]').forEach(canvas => {
     gl.viewport(0, 0, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // As large as fits at every angle
-    const unit = 0.9 * Math.min(width / reach[0], height / (reach[1] + reach[0] * Math.sin(TILT))) / 2;
+    const nearer = ramp ? 1 / (1 - reach[0] / DEPTH) : 1; // the near end looks larger; a map has few dots there
+    const unit = 0.9 * Math.min(width / reach[0], height / nearer / (reach[1] + reach[0] * Math.sin(TILT))) / 2;
     gl.uniform2f(uniform.scale, 2 * unit / width, 2 * unit / height);
     gl.uniform1f(uniform.angle, angle);
-    gl.uniform1f(uniform.dot, width / 190);
+    gl.uniform1f(uniform.dot, width / ACROSS);
     gl.drawArrays(gl.POINTS, 0, count);
     canvas.classList.add('is-ready');
     if (turning && visible) requestDraw();

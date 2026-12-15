@@ -1,28 +1,29 @@
+{{- /* One entry on the timeline. Context: its page. Optional in the front matter: `current`, `university` (a second employer),
+       and `thesistype` with `thesistitle`, which link to the PDF in the entry's thesis folder. */ -}}
+{{- $id := printf "exp-%s-details" .File.ContentBaseName -}}
 <li class="experience-item">
-  <span class="experience-dot {{ if .Params.current }}experience-dot--filled{{ end }}"></span>
-
+  <span class="experience-dot{{ if .Params.current }} experience-dot--filled{{ end }}" aria-hidden="true"></span>
   <article class="experience-card">
-    <div class="exp-title">{{ .Title }}</div>
-    <div class="exp-hero">
-      {{ with .Resources.Get .Params.figure }}
-        <img src="{{ .RelPermalink }}" alt="{{ $.Title }}">
-      {{ end }}
-
-      <div class="exp-meta">
-        <div class="exp-company">
-          {{ .Params.company }}
-        </div>
-
-        <div class="exp-details">
-          <span class="exp-timeline">{{ .Params.timeline }}</span>
-          <span class="exp-location">{{ .Params.location }}</span>
-        </div>
-      </div>
+    <div class="exp-head">
+      <h2 class="exp-title">
+        <button type="button" class="exp-toggle" aria-expanded="true" aria-controls="{{ $id }}" aria-describedby="{{ $id }}-org">
+          <span>{{ .Title }}</span>
+          <span class="exp-chevron" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <p class="exp-org" id="{{ $id }}-org">{{ .Params.company }}</p>
+      {{- with .Params.university }}
+      <p class="exp-org">{{ . }}</p>
+      {{- end }}
+      <p class="exp-when"><span class="exp-date">{{ .Params.timeline }}</span> <span class="exp-place">{{ .Params.location }}</span></p>
     </div>
-
-    <div class="exp-content">
-      {{ .Content }}
+    {{- with .Resources.GetMatch "thesis/*.pdf" }}
+    <p class="exp-thesis">{{ $.Params.thesistype }}: <a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ $.Params.thesistitle }}</a></p>
+    {{- end }}
+    <div class="exp-content" id="{{ $id }}">
+      <div class="exp-content-inner">
+        {{ .Content }}
+      </div>
     </div>
   </article>
 </li>
-
