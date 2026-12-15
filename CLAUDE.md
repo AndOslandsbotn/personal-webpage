@@ -29,6 +29,7 @@ The main session leads: it splits up the work, hands it out and reports back.
 |---|---|---|
 | `designer` | `assets/css/`, visual and accessibility decisions | templates, text |
 | `hugo-developer` | `layouts/`, `assets/js/`, `hugo.toml`, `.github/`, `static/`, image size | CSS, wording |
+| `demo-developer` | the calculation, tests and own files of the interactive research demos | templates, site CSS, page text |
 | `content-editor` | `content/**/*.md`, and the wording inside partials | markup, CSS |
 | `site-reviewer` | nothing; it checks and reports | all files |
 

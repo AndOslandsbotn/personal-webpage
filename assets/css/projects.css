@@ -139,6 +139,12 @@
 
 /* ===== The page around a demo ===== */
 
+.project-demo {
+  max-width: 78rem;
+  margin: var(--space-3) auto 0;
+  padding: 0 var(--page-gutter);
+}
+
 /* The demo sits between the title and the text: close the gap on both sides */
 .project-page > .text-page:first-child {
   padding-bottom: 0;

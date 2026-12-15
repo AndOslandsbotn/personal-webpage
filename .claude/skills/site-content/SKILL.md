@@ -72,6 +72,10 @@ card on the home page and on `/projects/`. The card shows `title` and `descripti
 Keep the description to 15 words at most: the build stops if it is longer
 (`layouts/partials/project-cards.html`).
 
+The effective resistance demo is made and tested in `demo/` in the paper's code
+repository. Its files in `assets/demos/` are a copy: change the original and run
+`tools/copy_resistance_demo.py`.
+
 ## Blog post
 
 Create `content/blog/<slug>/index.md` with `title`, `date` and `draft: true`.

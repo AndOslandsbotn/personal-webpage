@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{- /* Four ways to measure resistance in a cloud of points. The demo fills .er-demo itself. Its files are a copy:
+       see tools/copy_resistance_demo.py. */ -}}
+{{- $demo := "demos/effective-resistance/" -}}
+{{- $css := resources.Get (print $demo "er-demo.css") | resources.Minify }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<article class="project-page">
+  <div class="text-page">
+    <h1>{{ .Title }}</h1>
+    <p>This project builds on my own research, the paper <a href="{{ with site.GetPage "/publications/erms-2023" }}{{ .RelPermalink }}{{ end }}">Effective resistance in metric spaces</a> with Robi Bhattacharjee, Alexander Cloninger and Yoav Freund.</p>
+    <p>As a point cloud grows, the effective resistance between two points converges to a trivial limit. Between two regions, with edges scaled by Voronoi mass, the limit is non‑trivial.</p>
+  </div>
+
+  <div class="project-demo">
+    <div class="er-demo"><noscript><p>The demo needs JavaScript.</p></noscript></div>
+  </div>
+
+  <div class="text-page">
+    {{ .Content }}
+  </div>
+</article>
+
+{{ $js := slice }}
+{{- range slice "er-core.js" "half-moon.js" "clamp.js" "er-demo.js" }}{{ $js = $js | append (resources.Get (print $demo .)) }}{{ end }}
+{{- $js = $js | resources.Concat "js/resistance-demo.js" | resources.Minify }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}
