@@ -18,7 +18,7 @@ template: master
 - Validated the method numerically, demonstrating accurate gradients near extrema and competitive performance on relevant benchmarks.
 
 ### Master of Science — Summary
-Specialization optimization and mathematical modeling
+Specialization in optimization and mathematical modeling
 
 _Average grade: A_
 
