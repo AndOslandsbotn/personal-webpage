@@ -14,7 +14,7 @@ LVM has two levels. Level 1 is one map of all the digits, and splits them into 1
 
 ## Draw a digit
 
-Your browser places your digit with both methods. The large number is the most common digit among the 10 nearest dots. The lines go to the 10 pictures that are most similar to yours, pixel by pixel.
+Your browser places your digit with both methods. The large number is the most common digit among the 10 nearest dots.
 
 ## Who wins?
 
