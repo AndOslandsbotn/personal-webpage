@@ -312,32 +312,19 @@
       });
     }
 
-    // The drawn digit, with lines to the pictures that are most similar to it
+    // The drawn digit
     function drawMine(context, now) {
       const place = placeOfMine(now);
       const middle = place && toScreen(place);
       if (!middle) return;
-      const near = (drawing?.similar || []).map(i => toScreen(placeOf(i, now)));
-      context.lineWidth = 1.5;
-      context.strokeStyle = 'rgba(26,26,26,0.8)';
-      near.forEach(p => {
-        if (!p) return;
-        context.beginPath();
-        context.moveTo(middle[0], middle[1]);
-        context.lineTo(p[0], p[1]);
-        context.stroke();
-      });
       const small = width < 260; // on phones
-      [...near.map(p => [p, small ? 2.5 : 4]), [middle, small ? 5 : 7]].forEach(([p, radius]) => {
-        if (!p) return;
-        context.beginPath();
-        context.arc(p[0], p[1], radius, 0, 7);
-        context.fillStyle = 'white';
-        context.fill();
-        context.lineWidth = (p === middle ? 4 : 2.5) * (small ? 0.7 : 1);
-        context.strokeStyle = '#1a1a1a';
-        context.stroke();
-      });
+      context.beginPath();
+      context.arc(middle[0], middle[1], small ? 5 : 7, 0, 7);
+      context.fillStyle = 'white';
+      context.fill();
+      context.lineWidth = small ? 2.8 : 4;
+      context.strokeStyle = '#1a1a1a';
+      context.stroke();
     }
 
     function blank() {
